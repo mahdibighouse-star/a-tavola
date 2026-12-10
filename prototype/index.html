@@ -63,6 +63,14 @@ p{margin:0 0 8px}
 .app.bg{background:var(--bg) var(--bgi) center top/auto 100% no-repeat;min-height:100dvh}
 .app.bg .top{background:transparent}
 .lead{font-size:22px;font-weight:500;margin:20px 0 4px}
+.ob{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0;height:100dvh;overscroll-behavior-x:contain}
+.ob::-webkit-scrollbar{display:none}
+.ob section{flex:0 0 100%;scroll-snap-align:start;height:100dvh;box-sizing:border-box;padding-left:28px;padding-right:28px;text-align:center;background:var(--bgi) center top/auto 100% no-repeat}
+.ob h2{font-size:30px;line-height:1.15;margin:0 0 8px}.ob .pic{width:136px;margin:0 auto 16px}
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:12px}.dots i{width:8px;height:8px;border-radius:4px;background:#e3cdbd;transition:width 200ms var(--ease),background-color 200ms ease}.dots i.on{width:24px;background:var(--act)}
+.sso{background:var(--card);color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
+.authdeco{position:absolute;top:6px;right:6px;width:68px;z-index:6;pointer-events:none}
+.otp b{letter-spacing:.12em}
 .band{display:block;width:100%;height:104px;object-fit:cover;border-radius:20px;margin:4px 0 16px}
 .sign{display:block;width:72px;margin:24px auto 0;opacity:.9}
 .doc{position:relative}.doc .deco{position:absolute;top:14px;right:14px;width:44px}.doc .seller{padding-right:52px}
@@ -105,6 +113,7 @@ p{margin:0 0 8px}
 .qty button{width:44px;height:52px;border:0;background:none;font-size:22px}
 .qty output{min-width:24px;text-align:center;font-weight:600}
 .dockrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.tabs.t3{grid-template-columns:repeat(3,1fr)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;margin:16px 0}
 .tabs button{min-height:44px;border:0;border-radius:11px;background:none;font-weight:500;transition:background-color 160ms ease}
 .tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(42,23,18,.12)}
@@ -276,10 +285,10 @@ const allItems=()=>[...st.cart.map(l=>({...l,who:'You'})),...others().flatMap(m=
 const who=(o,l,staff)=>o.group&&l.who?`<span class="small mute">${esc(staff&&l.who==='You'?'Organiser':l.who)} · </span>`:'';
 
 /* state */
-let st={screen:'home',cat:'Pasta',cart:[],user:null,order:null,group:null,notify:'sms',stamps:7,auth:{tab:'phone',val:'',step:'enter'},slot:'12:15',payWith:'apple',dish:null,back:'home',sf:'new',hit:'',enter:true,dockIn:false,bump:false,
+let st={screen:'home',cat:'Pasta',cart:[],user:null,order:null,group:null,notify:'sms',stamps:7,auth:{tab:'phone',val:'',step:'enter',next:'home'},name:null,slot:'12:15',payWith:'apple',dish:null,back:'home',sf:'new',hit:'',enter:true,dockIn:false,bump:false,
  past:[{code:'A12',date:'Mon 7 Dec',items:'Rigatoni all\'amatriciana, Limonata',total:16,pay:'apple',paidAt:'12:02'},{code:'B04',date:'Thu 3 Dec',items:'Piadina caprese',total:9.5,pay:'terminal',paidAt:'12:31'}]};
-try{const s=JSON.parse(localStorage.getItem('tavola2')||'null');if(s){st.user=s.user||null;st.past=s.past||st.past;st.stamps=s.stamps??st.stamps}}catch(e){}
-const save=()=>{try{localStorage.setItem('tavola2',JSON.stringify({user:st.user,past:st.past,stamps:st.stamps}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('tavola2')||'null');if(s){st.user=s.user||null;st.name=s.name||null;st.past=s.past||st.past;st.stamps=s.stamps??st.stamps}}catch(e){}
+const save=()=>{try{localStorage.setItem('tavola2',JSON.stringify({user:st.user,name:st.name,past:st.past,stamps:st.stamps}))}catch(e){}};
 const mk=(code,name,slot,step,items,pay,paidAt,age=0,group=null)=>({code,name,slot,step,items,pay,group,paid:pay!=='terminal'||step===3,paidAt:pay!=='terminal'||step===3?paidAt:'',token:code.toLowerCase()+'x7',since:Date.now()-age*60000,notify:'sms',notified:step>=2?'Text message sent':''});
 const w=(l,n)=>({...l,who:n});
 st.queue=[ /* sample orders for the staff view; age = minutes in the current step */
@@ -374,19 +383,33 @@ receipt:()=>{const p=st.past[st.rc],ls=linesOf(p),net=p.total/(1+VAT),inv=p.co;
  <div class="noprint">${inv?'':`<h3>Need it for your company?</h3><form id="coinv" novalidate><label class="f" for="co">Company name</label><input class="inp" id="co" autocomplete="organization"><label class="f" for="cvat" style="margin-top:12px">Company VAT number (optional)</label><input class="inp" id="cvat" placeholder="LU12345678"><div class="err" id="err" role="alert"></div><button class="btn ghost" style="margin-top:12px">Turn into a VAT invoice</button></form>`}
  <p class="note">Prototype · seller details and the 3% VAT rate are placeholders to confirm with your accountant</p></div></main>
  <div class="dock dockrow noprint"><button class="btn ghost" data-mail>Email it</button><button class="btn" data-print>Save as PDF</button></div>`},
-splash:()=>`<main style="padding-top:25dvh;text-align:center"><img src="logo-wordmark.png" alt="A Tavola" style="width:240px;max-width:70%"><p class="lead">Italian lunch, ordered ahead</p><p class="mute" style="margin:0">${STOP.place} · ${STOP.open} – ${STOP.close}</p></main><div class="dock"><button class="btn" data-start>See today's lunch</button></div>`,
+splash:()=>`<main style="padding-top:25dvh;text-align:center"><img src="logo-wordmark.png" alt="A Tavola" style="width:240px;max-width:70%"><p class="lead">Italian lunch, ordered ahead</p><p class="mute" style="margin:0">${STOP.place} · ${STOP.open} – ${STOP.close}</p></main><div class="dock"><button class="btn" data-onb>Get started</button><p class="note" style="margin:8px 0 0"><button class="link" data-signin>I have an account · Sign in</button></p></div>`,
+onboard:()=>`<main class="ob" aria-roledescription="carousel">
+ <section style="--bgi:url(bg-frame.png);padding-top:24dvh" aria-label="1 of 3"><div class="pic">${draw(M('p1'))}</div><h2>Skip the lunch queue</h2><p class="mute">Order on your phone and collect at the red truck on ${STOP.spot.split(',')[0]}. Nothing to download.</p></section>
+ <section style="--bgi:url(bg-thanks.png);padding-top:38dvh" aria-label="2 of 3"><h2>Pay your way</h2><p class="mute">Apple Pay, card online, or the card terminal when you collect.</p></section>
+ <section style="--bgi:url(bg-soft.png);padding-top:12dvh" aria-label="3 of 3"><h2>We tell you when it's ready</h2><p class="mute">Get a text, a WhatsApp or an email, then show your code at the truck. Team orders come with one labelled bag per person.</p></section></main>
+ <div class="dock"><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div><div class="dockrow"><button class="btn ghost" data-skip>Skip</button><button class="btn" data-next>Next</button></div></div>`,
 thanks:()=>{const p=st.past[0];return `<main style="padding-top:38dvh;text-align:center"><h2 style="font-size:34px;margin:0">Buon appetito</h2><p class="mute" style="margin:8px 0 0">Order ${esc(p.code)} collected. Lunch card: ${st.stamps} of 10 stamps.</p></main><div class="dock dockrow"><button class="btn ghost" data-rc="0">VAT receipt</button><button class="btn" data-go="home">Back to today</button></div>`},
-login:()=>{const a=st.auth;return `${top('','checkout','close')}<main style="padding-top:calc(24dvh - 60px)">
- ${a.step==='enter'?`<h2 style="margin-top:0">Sign in to order</h2><p class="mute">We send you a 6-digit code. No password, no app. By continuing you accept the terms and privacy policy.</p>
- <div class="tabs" role="group" aria-label="Sign in with"><button data-tab="phone" aria-pressed="${a.tab==='phone'}">Phone</button><button data-tab="email" aria-pressed="${a.tab==='email'}">Email</button></div>
- <form id="f1" novalidate>${a.tab==='phone'?`<label class="f" for="ph">Mobile number</label><div class="phone"><input class="inp" value="+352" aria-label="Country code" id="cc" inputmode="tel"><input class="inp" id="ph" inputmode="tel" autocomplete="tel-national" placeholder="621 123 456" value="${esc(a.val)}"></div>`:`<label class="f" for="em">Email</label><input class="inp" id="em" type="email" autocomplete="email" placeholder="name@company.com" value="${esc(a.val)}">`}
- <div class="err" id="err" role="alert"></div><button class="btn">Send code</button></form>`
- :`<h2 style="margin-top:0">Enter the code</h2><p class="mute">Sent to <b>${esc(a.val)}</b> <button class="link" data-auth="enter">Change</button></p>
- <form id="f2" novalidate><div class="code">${[...Array(6)].map((_,i)=>`<input class="inp" inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}" ${i===0?'autocomplete="one-time-code"':''}>`).join('')}</div><div class="err" id="err" role="alert"></div><button class="btn">Verify</button></form><p class="small mute" style="margin-top:16px">Prototype: any 6 digits work. No code? <button class="link" data-resend>Resend</button></p>`}</main>`},
+login:()=>{const a=st.auth,ph=a.tab!=='email',CHN={sms:'SMS',whatsapp:'WhatsApp',email:'email'};return `${top('',a.step==='enter'?(a.next==='checkout'?'checkout':'home'):'',a.step==='enter'?'close':'back')}<img class="authdeco" src="deco-sprig-green.png" alt=""><main>
+ ${a.step==='enter'?`<h2 style="margin-top:4px;padding-right:64px">${a.next==='checkout'?'Sign in to order':'Sign in or create an account'}</h2><p class="mute">One account for your orders, receipts and lunch card. No password.</p>
+ <div class="tabs t3" role="group" aria-label="Get my code by">${[['phone','SMS'],['whatsapp','WhatsApp'],['email','Email']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${a.tab===k}">${l}</button>`).join('')}</div>
+ <form id="f1" novalidate>${ph?`<label class="f" for="ph">${a.tab==='whatsapp'?'WhatsApp number':'Mobile number'}</label><div class="phone"><input class="inp" value="+352" aria-label="Country code" id="cc" inputmode="tel" autocomplete="tel-country-code"><input class="inp" id="ph" inputmode="tel" autocomplete="tel-national" placeholder="621 123 456" value="${esc(a.val)}"></div>`:`<label class="f" for="em">Email</label><input class="inp" id="em" type="email" autocomplete="email" placeholder="name@company.com" value="${esc(a.val)}">`}
+ <p class="small mute" style="margin:6px 0 0">${a.tab==='whatsapp'?'We send a 6-digit code to your WhatsApp.':a.tab==='email'?'We email you a 6-digit code.':'We text you a 6-digit code.'}</p>
+ <div class="err" id="err" role="alert"></div><button class="btn">${a.tab==='whatsapp'?'Send code on WhatsApp':'Send code'}</button></form>
+ <div class="or">or</div><button class="btn appay" data-sso="apple">Continue with Apple</button><button class="btn sso" data-sso="google">Continue with Google</button>
+ <p class="small mute" style="margin-top:16px;text-align:center">By continuing you accept the terms and privacy policy.</p>`
+ :a.step==='code'?`<h2 style="margin-top:4px;padding-right:64px">Enter the code</h2><p class="mute">We sent it by ${CHN[a.ch]} to <b>${esc(a.val)}</b>. <button class="link" data-auth="enter">Change</button></p>
+ <form id="f2" novalidate><div class="code">${[...Array(6)].map((_,i)=>`<input class="inp" inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}" ${i===0?'autocomplete="one-time-code"':''}>`).join('')}</div><div class="err" id="err" role="alert"></div><button class="btn">Verify</button></form>
+ <p class="small mute" style="margin-top:16px"><span id="rs">Resend code in 0:30</span>${a.ch==='whatsapp'?` · <button class="link" data-viasms>Get it by SMS instead</button>`:''}</p>
+ <p class="note">Prototype: the code arrives as a notification at the top. Tap it to fill in.</p>`
+ :`<h2 style="margin-top:4px;padding-right:64px">What's your first name?</h2><p class="mute">We write it on your bag so the team calls the right person.</p>
+ <form id="fp" novalidate><label class="f" for="fn">First name</label><input class="inp" id="fn" autocomplete="given-name" maxlength="30" value="${esc(st.name||'')}">
+ <h3>When your lunch is ready</h3><div class="pay" role="radiogroup" aria-label="Ready message">${(st.user.includes('@')?['email','none']:['sms','whatsapp','none']).map(k=>`<label><input type="radio" name="notify" value="${k}" ${st.notify===k?'checked':''}><span>${NL[k][0]}<small>${k==='none'?NL[k][1]:esc(st.user)}</small></span></label>`).join('')}</div>
+ <div class="err" id="err" role="alert"></div><button class="btn">Continue</button></form>`}</main>`},
 status:()=>{const o=st.order;if(!o)return S.orders();const s=o.step,ready=s===2,lab=['Received','Preparing','Ready'],q=qrSvg('TAVOLA:'+o.code+':'+o.token);
  return `${top('Your ticket','home','close')}<main><div class="ticket${ready?' ready':''}">${ready?`<svg class="steam" viewBox="0 0 64 30" aria-hidden="true"><path d="M20 28c-6-6 6-10 0-18"/><path d="M32 28c-6-7 6-12 0-24"/><path d="M44 28c-6-6 6-10 0-18"/></svg>`:''}<div style="font-weight:500">${ready?'Ready · come and grab it':'Pickup at '+o.slot}</div><span class="tcode">${o.code}</span><div class="small">${esc(o.name||'')}</div><div class="qr">${q||o.code}</div><div class="small">Show this at the truck · staff scan it</div>${o.paid?'':`<div class="due">To pay at pickup: <span class="num">${eur(sum(o.items))}</span> on the card terminal</div>`}</div>
  <div class="track${ready?' done':''}"><i style="transform:scaleX(${[.17,.55,1][s]})"></i></div><div class="steplbl">${lab.map((l,i)=>`<span class="${i===s?'on':''}">${l}</span>`).join('')}</div>
- <p class="small mute" style="margin-top:12px">${o.notify==='none'?'No ready message. Keep this page open.':o.notified?`${o.notified} to ${esc(o.name)}`:`We'll send ${o.notify==='email'?'an':'a'} ${CHL[o.notify]} to ${esc(o.name)} when it's ready`}</p>
+ <p class="small mute" style="margin-top:12px">${o.notify==='none'?'No ready message. Keep this page open.':o.notified?`${o.notified} to ${esc(o.contact||o.name)}`:`We'll send ${o.notify==='email'?'an':'a'} ${CHL[o.notify]} to ${esc(o.contact||o.name)} when it's ready`}</p>
  ${o.group?`<h3>Group order ${o.group.code}</h3><p class="small mute">${o.group.people} people · one labelled bag per person</p>`:''}
  <h3>Where</h3><div class="card"><b>${STOP.spot}</b><br><span class="mute small">${STOP.place} · the red truck with the striped awning</span></div>
  <h3>Order</h3>${o.items.map(l=>`<div class="line"><span>${who(o,l)}${l.q}× ${l.d.name}${desc(l)?`<br><span class="small mute">${desc(l)}</span>`:''}</span><span>${eur(lineTotal(l))}</span></div>`).join('')}<div class="line tot"><span>${o.paid?'Paid':'To pay'}</span><span>${eur(sum(o.items))}</span></div><p>${payBadge(o)}</p></main>
@@ -394,7 +417,7 @@ status:()=>{const o=st.order;if(!o)return S.orders();const s=o.step,ready=s===2,
 orders:()=>`${top('Orders')}<main>${st.order?`<button class="banner" data-go="status"><span class="dot"></span><span><b>Active order ${st.order.code}</b><br><span class="small mute">Pickup ${st.order.slot} · tap for your ticket</span></span></button>`:''}
  <div class="card" style="margin-top:12px"><b>Lunch card</b><p class="small mute" style="margin:2px 0 0">10 lunches = 1 free pasta. ${10-st.stamps} to go</p><div class="stamps">${[...Array(10)].map((_,i)=>`<span class="${i<st.stamps?'on':''}">${i<st.stamps?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</span>`).join('')}</div></div>
  <h3>Past orders</h3>${st.past.map((p,i)=>`<details class="past"><summary><span><b>${esc(p.date)}</b> · <span class="num">${eur(p.total)}</span><br><span class="small mute">${esc(p.items)}</span></span><button data-re="${i}">Reorder</button></summary><div class="rcpt"><div class="line"><span>Order</span><span>${esc(p.code)}</span></div><div class="line"><span>Paid with</span><span>${esc(PAY[p.pay]||'Card')}</span></div><div class="line"><span>Paid at</span><span>${esc(p.paidAt||'–')}</span></div><div class="line tot"><span>Total, VAT incl.</span><span>${eur(p.total)}</span></div><button class="link" data-rc="${i}" style="margin-top:8px">View VAT receipt</button></div></details>`).join('')}
- ${st.user?`<p class="note">Signed in as ${esc(st.user)} <button class="link" data-out>Sign out</button></p>`:''}<img class="sign" src="deco-sprig-top.png" alt=""><p class="note"><button class="link" data-go="staff">Open the staff view</button></p></main>${bagDock()}${tabbar('orders')}`,
+ ${st.user?`<p class="note">Signed in as ${st.name?esc(st.name)+' · ':''}${esc(st.user)} <button class="link" data-out>Sign out</button></p>`:''}<img class="sign" src="deco-sprig-top.png" alt=""><p class="note"><button class="link" data-go="staff">Open the staff view</button></p></main>${bagDock()}${tabbar('orders')}`,
 staff:()=>{const tabs=[['new','New',0],['prep','Preparing',1],['ready','Ready',2],['done','Picked up',3]],cur=tabs.find(t=>t[0]===st.sf);
  const list=st.queue.filter(o=>o.step===cur[2]).sort((a,b)=>cur[2]<3?a.since-b.since:a.slot.localeCompare(b.slot)),open=st.queue.filter(o=>o.step<3);
  const paid=st.queue.filter(o=>o.paid),online=paid.filter(o=>o.pay!=='terminal').reduce((a,o)=>a+sum(o.items),0),term=paid.filter(o=>o.pay==='terminal').reduce((a,o)=>a+sum(o.items),0),due=st.queue.filter(o=>!o.paid).reduce((a,o)=>a+sum(o.items),0);
@@ -417,16 +440,23 @@ staff:()=>{const tabs=[['new','New',0],['prep','Preparing',1],['ready','Ready',2
  <p class="note">Prototype · sample orders. Actions here update the customer screens in this demo.</p></main>`}
 };
 
-function render(){const app=$('#app');app.innerHTML=S[st.screen]();app.classList.toggle('withtab',!!app.querySelector('nav.tab'));app.classList.toggle('wide',st.screen==='staff');const bgk=st.screen==='checkout'?(grand()?'':'bg-soft'):{splash:'bg-light',login:'bg-frame',thanks:'bg-thanks'}[st.screen];app.classList.toggle('bg',!!bgk);app.style.setProperty('--bgi',bgk?`url(${bgk}.png)`:'none');
+function render(){const app=$('#app');app.innerHTML=S[st.screen]();app.classList.toggle('withtab',!!app.querySelector('nav.tab'));app.classList.toggle('wide',st.screen==='staff');const bgk=st.screen==='checkout'?(grand()?'':'bg-soft'):{splash:'bg-light',thanks:'bg-thanks'}[st.screen];app.classList.toggle('bg',!!bgk);app.style.setProperty('--bgi',bgk?`url(${bgk}.png)`:'none');
  const m=app.querySelector('main');if(st.enter&&m)m.classList.add('enter');st.enter=false;st.dockIn=false;st.bump=false;
  const f=app.querySelector('.code input');if(f)f.focus();tick()}
-function tick(){const n=Date.now();document.querySelectorAll('.tm').forEach(el=>{const s=Math.max(0,(n-+el.dataset.since)/1000|0),k=+el.dataset.k,m=s/60,lv=m>=TH[k][1]?'red':m>=TH[k][0]?'amber':'';
+function sendCode(){const a=st.auth;a.ch=a.tab==='email'?'email':a.tab==='whatsapp'?'whatsapp':'sms';a.code=String(100000+Math.random()*900000|0);a.sentAt=Date.now();a.step='code';clearTimeout(a.t);a.t=setTimeout(()=>{if(st.screen==='login'&&st.auth.step==='code')otpNotif()},1200)}
+function otpNotif(){const a=st.auth,n=$('#notif');n.innerHTML=`<button data-otp class="otp"><span class="nicon">${steamIco}</span><span><span class="nhd"><span>${{sms:'Messages',whatsapp:'WhatsApp',email:'Mail'}[a.ch]} · A Tavola</span><span>now</span></span>Your A Tavola code is <b>${a.code}</b>. It expires in 10 minutes.</span></button>`;n.classList.add('show');clearTimeout(nt);nt=setTimeout(()=>n.classList.remove('show'),9000)}
+function authDone(){const nx=st.auth.next||'home';toast(st.name?'Welcome, '+st.name:'Signed in');st.auth={tab:'phone',val:'',step:'enter',next:'home'};go(nx)}
+let obi=0;function obDots(){document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===obi));const b=$('[data-next]');if(b)b.textContent=obi===2?'Create my account':'Next'}
+let obt;document.addEventListener('scroll',e=>{const ob=e.target;if(!ob.classList||!ob.classList.contains('ob'))return;clearTimeout(obt);obt=setTimeout(()=>{obi=Math.round(ob.scrollLeft/ob.clientWidth);obDots()},120)},true);
+function tick(){const rs=$('#rs');if(rs&&!rs.dataset.done){const left=30-((Date.now()-st.auth.sentAt)/1000|0);if(left>0)rs.textContent='Resend code in 0:'+String(left).padStart(2,'0');else{rs.dataset.done=1;rs.innerHTML='<button class="link" data-resend>Resend code</button>'}}
+ const n=Date.now();document.querySelectorAll('.tm').forEach(el=>{const s=Math.max(0,(n-+el.dataset.since)/1000|0),k=+el.dataset.k,m=s/60,lv=m>=TH[k][1]?'red':m>=TH[k][0]?'amber':'';
  el.textContent=LB[k]+(s/60|0)+':'+String(s%60).padStart(2,'0');el.className='tm'+(lv?' '+lv:'');const oc=el.closest('.oc');if(oc)oc.dataset.l=lv})}
 setInterval(tick,1000);
 let nt;function showNotif(o){const n=$('#notif');n.innerHTML=`<button data-notif><span class="nicon">${steamIco}</span><span><span class="nhd"><span>A Tavola · ${CH[o.notify]}</span><span>now</span></span><b>Your lunch is ready</b><br><span class="small">Order ${o.code} is waiting at ${STOP.spot}. Show code ${o.code} at the truck.</span></span></button>`;
  n.classList.add('show');clearTimeout(nt);nt=setTimeout(()=>n.classList.remove('show'),6000)}
 function notifyReady(o){if(o.notify&&o.notify!=='none'){o.notified=CH[o.notify]+' sent '+now();if(o===st.order)showNotif(o)}else if(o===st.order)toast('Order '+o.code+' is ready')}
-function go(s){if(s!==st.screen){window.scrollTo(0,0);st.enter=true}st.screen=s;
+function go(s){if(s!=='splash'&&s!=='onboard')try{localStorage.setItem('atavola-seen','1')}catch(e){}
+ if(s!==st.screen){window.scrollTo(0,0);st.enter=true}st.screen=s;
  try{if(s==='staff')location.hash='staff';else if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  render()}
 addEventListener('hashchange',()=>{if(location.hash==='#staff'&&st.screen!=='staff')go('staff')});
@@ -435,7 +465,7 @@ const quiet=()=>st.screen!=='dish'&&st.screen!=='login';
 function addToBag(line){const was=cartCount();st.cart.push(line);st.dockIn=!was;st.bump=!!was;toast(line.d.name+' added to your bag')}
 
 /* order progress: demo timing until staff takes over */
-function place(){const later=st.payWith==='terminal',n=st.past.length+13,g=st.group;st.order={code:'A'+n,name:st.user,slot:st.slot,items:allItems(),step:0,pay:st.payWith,paid:!later,paidAt:later?'':now(),token:tokenFor(),since:Date.now(),notify:st.notify,notified:'',group:g?{code:g.code,people:1+g.others.length}:null};st.queue.push(st.order);st.cart=[];st.group=null;startOrder();go('status')}
+function place(){const later=st.payWith==='terminal',n=st.past.length+13,g=st.group;st.order={code:'A'+n,name:st.name||st.user,contact:st.user,slot:st.slot,items:allItems(),step:0,pay:st.payWith,paid:!later,paidAt:later?'':now(),token:tokenFor(),since:Date.now(),notify:st.notify,notified:'',group:g?{code:g.code,people:1+g.others.length}:null};st.queue.push(st.order);st.cart=[];st.group=null;startOrder();go('status')}
 function openXP(){const sh=$('#sheet');sh.innerHTML=`<div><div class="grp" style="margin:0 0 8px"><b style="font-size:20px">Apple Pay</b><button class="link" data-xpno>Cancel</button></div>
  <div class="line"><span class="mute">Card</span><span>${XP.card}</span></div><div class="line"><span class="mute">Contact</span><span>${XP.phone}</span></div><div class="line"><span class="mute">Pickup</span><span>${st.slot} · ${STOP.spot}</span></div>
  <div class="line"><span>Pay A Tavola</span><span class="big">${eur(grand())}</span></div><button class="btn appay" data-xpok style="margin-top:12px">Confirm with Face ID</button><p class="small mute" style="text-align:center;margin:8px 0 0">Prototype · sample card and contact</p></div>`;
@@ -457,7 +487,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if('add' in D){st.draft.note=$('#note').value.trim();addToBag(st.draft);go(st.back==='home'?'home':'menu');return}
  if(D.slot){st.slot=D.slot;render();return}
  if(D.rm){st.cart.splice(+D.rm,1);render();return}
- if('pay' in D){if(!st.user){st.auth.step='enter';go('login');return}
+ if('pay' in D){if(!st.user){st.auth.step='enter';st.auth.next='checkout';go('login');return}
   const later=st.payWith==='terminal';t.disabled=true;t.innerHTML=`<span class="spin" aria-hidden="true"></span>${later?'Placing order':'Paying'}`;
   setTimeout(place,later?500:1100);return}
  if('xp' in D){openXP();return}
@@ -468,14 +498,20 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if('mail' in D){toast(st.user&&st.user.includes('@')?'Receipt sent to '+st.user:'Receipt sent to your email');return}
  if(D.tab){st.auth.tab=D.tab;st.auth.val='';render();return}
  if(D.auth){st.auth.step=D.auth;render();return}
- if('resend' in D){toast('New code sent');return}
+ if('resend' in D){sendCode();render();toast('New code sent');return}
+ if('viasms' in D){st.auth.tab='phone';sendCode();render();toast('Code sent by SMS');return}
+ if('otp' in D){$('#notif').classList.remove('show');const ins=document.querySelectorAll('.code input');if(ins.length){[...ins].forEach((x,i)=>x.value=st.auth.code[i]);$('#f2').requestSubmit()}return}
+ if(D.sso){t.disabled=true;t.innerHTML='<span class="spin" aria-hidden="true"></span>Connecting';setTimeout(()=>{st.user=D.sso==='apple'?'guest@privaterelay.appleid.com':'you@gmail.com';st.notify='email';save();if(st.name)authDone();else{st.auth.step='name';render()}},700);return}
+ if('signin' in D){st.auth.step='enter';st.auth.next='home';go('login');return}
+ if('skip' in D){go('home');return}
+ if('onb' in D){obi=0;go('onboard');return}
+ if('next' in D){const ob=$('.ob');if(obi<2){obi++;obDots();ob.scrollTo({left:obi*ob.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}else{st.auth.step='enter';st.auth.next='home';go('login')}return}
  if('picked' in D){finish(st.order);$('#notif').classList.remove('show');go('thanks');return}
- if('start' in D){try{localStorage.setItem('atavola-seen','1')}catch(e){}go('home');return}
  if(D.sf){st.sf=D.sf;st.hit='';render();return}
  if(D.adv){const o=st.queue.find(q=>q.code===D.adv);if(o===st.order)timers.forEach(clearTimeout);
   if(o.step===2){const cash=!o.paid;finish(o);toast(o.code+(cash?' paid on terminal and handed over':' handed over'))}else{o.step++;o.since=Date.now();if(o.step===2)notifyReady(o);toast(o.code+[' is being prepared',o.notify&&o.notify!=='none'?' is ready · '+CHL[o.notify]+' sent':' is ready'][o.step-1])}
   render();return}
- if('out' in D){st.user=null;save();render();return}
+ if('out' in D){st.user=null;st.name=null;save();render();return}
  if('group' in D){if(!st.group)st.group={code:'G'+(1000+Math.random()*9000|0),by:'11:30',others:[]};go('group');return}
  if('join' in D){const m=COLL[st.group.others.length];st.group.others.push({name:m.name,items:m.items.map(x=>it(...x))});toast(m.name+' joined the group order');render();return}
  if(D.rmm){st.group.others.splice(+D.rmm,1);render();return}
@@ -490,9 +526,9 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.name==='pay'){st.payWith=t.value;const y=scrollY;render();scrollTo(0,y)}
  if(t.name==='notify'){st.notify=t.value}
  if(t.dataset.so){const d=M(t.dataset.so);d.out=!t.checked;toast(d.name+(d.out?' marked sold out':' is back on the menu'));const y=scrollY;render();scrollTo(0,y)}});
-document.addEventListener('input',e=>{const t=e.target;if(t.closest('.code')){t.value=t.value.replace(/\D/g,'').slice(-1);if(t.value&&t.nextElementSibling)t.nextElementSibling.focus()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.closest('.code')){t.value=t.value.replace(/\D/g,'').slice(-1);if(t.value&&t.nextElementSibling)t.nextElementSibling.focus();const all=[...t.closest('.code').children];if(all.every(x=>x.value))$('#f2').requestSubmit()}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('.code')&&e.key==='Backspace'&&!t.value&&t.previousElementSibling)t.previousElementSibling.focus()});
-document.addEventListener('paste',e=>{const t=e.target;if(!t.closest||!t.closest('.code'))return;const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(!d)return;e.preventDefault();[...t.closest('.code').children].forEach((inp,i)=>inp.value=d[i]||'')});
+document.addEventListener('paste',e=>{const t=e.target;if(!t.closest||!t.closest('.code'))return;const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(!d)return;e.preventDefault();[...t.closest('.code').children].forEach((inp,i)=>inp.value=d[i]||'');if(d.length===6)$('#f2').requestSubmit()});
 document.addEventListener('submit',e=>{e.preventDefault();const err=$('#err');
  if(e.target.id==='find'){const raw=$('#fc').value.trim().toUpperCase(),code=(raw.match(/[A-Z]\d+/)||[''])[0],o=st.queue.find(q=>q.code===code);
   if(!o){toast(code?'No order '+code+' today':'Type or scan a code');return}
@@ -501,9 +537,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const err=$('#err');
  if(e.target.id==='f1'){const ph=$('#ph'),em=$('#em');let v;
   if(ph){if(ph.value.replace(/\D/g,'').length<6){err.textContent='Enter a valid mobile number';ph.focus();return}v=$('#cc').value.trim()+' '+ph.value.trim()}
   else{if(!/^\S+@\S+\.\S+$/.test(em.value.trim())){err.textContent='Enter a valid email address';em.focus();return}v=em.value.trim()}
-  st.auth.val=v;st.auth.step='code';render();toast('Code sent');return}
+  st.auth.val=v;sendCode();render();return}
  if(e.target.id==='f2'){const c=[...document.querySelectorAll('.code input')].map(i=>i.value).join('');if(c.length<6){err.textContent='Enter all 6 digits';return}
-  st.user=st.auth.val;st.notify=st.user.includes('@')?'email':'sms';save();toast('Signed in');go('checkout')}});
+  if(c!==st.auth.code){err.textContent="That code doesn't match. Use the latest one we sent.";document.querySelectorAll('.code input').forEach(x=>x.value='');document.querySelector('.code input').focus();return}
+  clearTimeout(st.auth.t);$('#notif').classList.remove('show');st.user=st.auth.val;st.notify=st.auth.ch;save();if(st.name)authDone();else{st.auth.step='name';render();$('#fn').focus()}return}
+ if(e.target.id==='fp'){const v=$('#fn').value.trim();if(!v){err.textContent='Enter your first name';$('#fn').focus();return}st.name=v;save();authDone()}});
 render();
 }
 </script>
