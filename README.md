@@ -2,6 +2,8 @@
 
 Order-ahead web app for **A Tavola**, an Italian lunch food truck. Customers open a link (nothing to download), pick lunch and a pickup time, pay online or at the truck, then show a QR ticket. Staff see and manage orders on their own screen.
 
+**Live:** https://a-tavola-nu.vercel.app · staff view: https://a-tavola-nu.vercel.app/#staff
+
 > Prototype: menu, prices, location, company details and the VAT rate are samples or placeholders.
 
 ## What's inside
