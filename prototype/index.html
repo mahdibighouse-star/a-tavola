@@ -65,8 +65,26 @@ p{margin:0 0 8px}
 .lead{font-size:22px;font-weight:500;margin:20px 0 4px}
 .ob{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0;height:100dvh;overscroll-behavior-x:contain}
 .ob::-webkit-scrollbar{display:none}
-.ob section{flex:0 0 100%;scroll-snap-align:start;height:100dvh;box-sizing:border-box;padding-left:28px;padding-right:28px;text-align:center;background:var(--bgi) center top/auto 100% no-repeat}
-.ob h2{font-size:30px;line-height:1.15;margin:0 0 8px}.ob .pic{width:136px;margin:0 auto 16px}
+.wel{text-align:center;padding:20px 20px 200px}
+.wel .pill{display:inline-block;background:var(--basil);color:#fff;font-weight:600;font-size:14px;padding:6px 16px;border-radius:999px;transform:rotate(-2deg)}
+.wel .logo{width:210px;max-width:62%;display:block;margin:14px auto 2px}
+.wel .kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 auto}
+.wel h1{font-size:clamp(30px,9vw,38px);line-height:1.05;margin:22px 0 10px;font-weight:700;text-wrap:balance}
+.wel h1 em{font-style:normal;color:var(--brand)}
+.wel>p{margin:0 auto;max-width:30ch;color:var(--mute)}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.chips button{min-height:40px;padding:0 16px;border:0;border-radius:999px;font:inherit;font-weight:600;font-size:15px;color:#fff;background:var(--basil);transition:transform 160ms var(--ease)}
+.chips button:nth-child(2){background:var(--act)}.chips button:active,.offer button:active{transform:scale(.97)}
+.scene{position:relative;margin:8px -20px 0}.scene img{display:block;width:100%;height:auto}
+.offer{position:relative;margin:-8px 8px 0;background:var(--act);color:#fff;border-radius:18px;padding:16px 16px 16px 76px;text-align:left;box-shadow:6px 6px 0 var(--basil)}
+.offer img{position:absolute;left:10px;top:50%;width:52px;transform:translateY(-50%)}
+.offer b{display:block;font-size:20px;line-height:1.15}.offer span{font-size:14px;opacity:.92}
+.offer button{margin-top:8px;min-height:36px;padding:0 12px;border:1.5px dashed #fff;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;letter-spacing:.06em;transition:transform 160ms var(--ease)}
+.btn .arr{width:20px;height:20px;margin-left:8px}
+.ob .art{position:relative;width:min(78%,300px);margin:0 auto 24px}.ob .art .main{display:block;width:100%;height:auto}
+.ob .art .bit{position:absolute;height:auto;pointer-events:none}
+.ob section{flex:0 0 100%;scroll-snap-align:start;height:100dvh;box-sizing:border-box;padding:14dvh 28px 0;text-align:center}
+.ob h2{font-size:30px;line-height:1.15;margin:0 0 8px;text-wrap:balance}.ob .pic{width:136px;margin:0 auto 16px}
 .dots{display:flex;justify-content:center;gap:8px;margin-bottom:12px}.dots i{width:8px;height:8px;border-radius:4px;background:#e3cdbd;transition:width 200ms var(--ease),background-color 200ms ease}.dots i.on{width:24px;background:var(--act)}
 .sso{background:var(--card);color:var(--ink);border:1.5px solid var(--line);margin-top:10px}
 .authdeco{position:absolute;top:6px;right:6px;width:68px;z-index:6;pointer-events:none}
@@ -92,6 +110,7 @@ p{margin:0 0 8px}
 .dish .price{font-weight:600}
 .pic{border-radius:18px;background:var(--soft);aspect-ratio:1;display:grid;place-items:center;position:relative}
 .pic svg{width:88%;height:88%}
+.pic .photo{width:96%;height:auto}.hero .photo{width:78%;height:auto}
 .qadd{position:absolute;right:4px;bottom:20px;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--act);box-shadow:0 1px 4px rgba(42,23,18,.18);display:grid;place-items:center;transition:transform 160ms var(--ease)}
 .qadd svg{width:20px;height:20px}
 .out .dmain{opacity:.5}
@@ -249,7 +268,7 @@ const ic={back:sv('<path d="M15 5l-7 7 7 7"/>'),close:sv('<path d="M6 6l12 12M18
 const STOP={place:'Kirchberg business park',spot:'Plaza B, next to the fountain',open:'11:45',close:'14:00'};
 const CATS=['Pasta','Panini','Salads','Drinks','Desserts'];
 const MENU=[
- {id:'p1',cat:'Pasta',shape:'pasta',name:'Rigatoni all\'amatriciana',desc:'Tomato, guanciale, pecorino romano',price:12.5,c:['#f1c27d','#d9452b','#f6efe3'],al:['Gluten','Milk'],size:1},
+ {id:'p1',img:'art/ph-rigatoni.webp',cat:'Pasta',shape:'pasta',name:'Rigatoni all\'amatriciana',desc:'Tomato, guanciale, pecorino romano',price:12.5,c:['#f1c27d','#d9452b','#f6efe3'],al:['Gluten','Milk'],size:1},
  {id:'p2',cat:'Pasta',shape:'pasta',name:'Trofie al pesto',desc:'Basil pesto, green beans, potato, parmigiano',price:11.5,c:['#f3d79a','#5d9c3c','#f6efe3'],al:['Gluten','Milk','Nuts'],veg:1,size:1},
  {id:'p3',cat:'Pasta',shape:'lasagna',name:'Lasagna al forno',desc:'Slow ragù, béchamel, parmigiano',price:13,c:['#f0b45c','#c9452b','#fff3dc'],al:['Gluten','Milk','Egg'],out:1,size:1},
  {id:'n1',cat:'Panini',shape:'panino',name:'Focaccia mortadella',desc:'Mortadella, stracciatella, crushed pistachio',price:10.5,c:['#f2a7a0','#fbf6ee','#9cb85a'],al:['Gluten','Milk','Nuts']},
@@ -305,7 +324,7 @@ const tokenFor=()=>Math.random().toString(36).slice(2,8);
 function rnd(seed){let s=seed;return()=>(s=s*16807%2147483647)/2147483647}
 const plate=(inner,id)=>`<ellipse cx="50" cy="90" rx="38" ry="5" fill="rgba(42,23,18,.12)"/><circle cx="50" cy="50" r="40" fill="#fffaf3"/><circle cx="50" cy="50" r="40" fill="none" stroke="#ead9c6" stroke-width="2"/><circle cx="50" cy="50" r="31" fill="none" stroke="#f3e6d6" stroke-width="1.5"/><clipPath id="c${id}"><circle cx="50" cy="50" r="29"/></clipPath><g clip-path="url(#c${id})">${inner}</g>`;
 const leaf=(x,y,a,c)=>`<path d="M0 0c4-5 10-5 13 0c-3 5-9 5-13 0z" fill="${c}" transform="translate(${x} ${y}) rotate(${a})"/>`;
-function draw(d){const r=rnd([...d.id].reduce((a,ch)=>a*31+ch.charCodeAt(0),7)),c=d.c;let s='';
+function draw(d){if(d.img)return `<img src="${d.img}" alt="" class="photo">`;const r=rnd([...d.id].reduce((a,ch)=>a*31+ch.charCodeAt(0),7)),c=d.c;let s='';
  switch(d.shape){
  case 'pasta':for(let i=0;i<16;i++){const x=26+r()*48,y=26+r()*48,a=r()*180;s+=`<rect x="-8" y="-3.2" width="16" height="6.4" rx="3.2" fill="${c[0]}" stroke="#d9a65e" stroke-width=".8" transform="translate(${x} ${y}) rotate(${a})"/>`}
   for(let i=0;i<7;i++)s+=`<circle cx="${30+r()*40}" cy="${30+r()*40}" r="${4+r()*4}" fill="${c[1]}" opacity=".9"/>`;
@@ -360,7 +379,7 @@ checkout:()=>{const sub=grand(),later=st.payWith==='terminal',g=st.group,mail=st
  <h3>When it's ready</h3><div class="pay" role="radiogroup" aria-label="Ready message">${opts.map(k=>`<label><input type="radio" name="notify" value="${k}" ${st.notify===k?'checked':''}><span>${NL[k][0]}<small>${NL[k][1]}${st.user&&k!=='none'?' · '+esc(st.user):''}</small></span></label>`).join('')}</div>
  <h3>Summary</h3><div class="line"><span>Subtotal</span><span>${eur(sub)}</span></div><div class="line"><span>Service fee</span><span>${eur(0)}</span></div><div class="line tot"><span>${later?'To pay at pickup':'Total'}</span><span>${eur(sub)}</span></div><p class="small mute">VAT included. ${later?'Your order is held until the end of your pickup slot.':'Free cancellation until 30 min before pickup.'}</p>
  ${st.user?`<p class="small mute">Signed in as ${esc(st.user)}</p>`:''}</main>
- <div class="dock"><button class="btn" data-pay>${!st.user?'Continue':later?'Place order':'Pay '}${st.user&&!later?`<span class="num">${eur(sub)}</span>`:''}</button></div>`:`<div style="padding-top:calc(14dvh - 60px)"></div><h2>Your bag is empty</h2><p class="mute">Add something from today's menu.</p><button class="btn" data-go="menu">See the menu</button></main>`}`},
+ <div class="dock"><button class="btn" data-pay>${!st.user?'Continue':later?'Place order':'Pay '}${st.user&&!later?`<span class="num">${eur(sub)}</span>`:''}</button></div>`:`<img src="art/ill-food-row.webp" alt="" width="800" height="458" style="display:block;width:78%;margin:4dvh auto 0"><h2>Your bag is empty</h2><p class="mute">Add something from today's menu.</p><button class="btn" data-go="menu">See the menu</button></main>`}`},
 group:()=>{const g=st.group;if(!g)return S.home();const tot=grand(),list=ls=>ls.map(l=>l.q+'× '+l.d.name).join(', ');
  return `${top('Group order','home')}<main><img class="band" src="pattern.jpg" alt=""><h2>Lunch for the team</h2><p class="mute">Share the link. Everyone adds their own dishes, you pay once and collect it all, with a labelled bag per person.</p>
  <div class="card" style="margin-top:12px"><div class="grp" style="margin:0"><span class="small mute">Invite code</span><span class="req">Closes ${g.by}</span></div><div class="gcode">${g.code}</div><button class="btn" data-copy>Copy invite link</button></div>
@@ -383,14 +402,19 @@ receipt:()=>{const p=st.past[st.rc],ls=linesOf(p),net=p.total/(1+VAT),inv=p.co;
  <div class="noprint">${inv?'':`<h3>Need it for your company?</h3><form id="coinv" novalidate><label class="f" for="co">Company name</label><input class="inp" id="co" autocomplete="organization"><label class="f" for="cvat" style="margin-top:12px">Company VAT number (optional)</label><input class="inp" id="cvat" placeholder="LU12345678"><div class="err" id="err" role="alert"></div><button class="btn ghost" style="margin-top:12px">Turn into a VAT invoice</button></form>`}
  <p class="note">Prototype · seller details and the 3% VAT rate are placeholders to confirm with your accountant</p></div></main>
  <div class="dock dockrow noprint"><button class="btn ghost" data-mail>Email it</button><button class="btn" data-print>Save as PDF</button></div>`},
-splash:()=>`<main style="padding-top:25dvh;text-align:center"><img src="logo-wordmark.png" alt="A Tavola" style="width:240px;max-width:70%"><p class="lead">Italian lunch, ordered ahead</p><p class="mute" style="margin:0">${STOP.place} · ${STOP.open} – ${STOP.close}</p></main><div class="dock"><button class="btn" data-onb>Get started</button><p class="note" style="margin:8px 0 0"><button class="link" data-signin>I have an account · Sign in</button></p></div>`,
+splash:()=>`<main class="wel"><span class="pill">Today's specials</span><img class="logo" src="logo-wordmark.png" alt="A Tavola"><p class="kick">Italian lunch food truck</p>
+ <h1>Fresh <em>Italian lunch</em>, on the move</h1><p>Panini, fresh pasta and Italian classics, served hot from our truck.</p>
+ <div class="chips">${[['Pasta','Pasta'],['Panini','Panini'],['Salads','Insalata']].map(([c,l])=>`<button data-wcat="${c}">${l}</button>`).join('')}</div>
+ <div class="scene"><img src="art/ill-truck-scene.webp" alt="The A Tavola truck with a panino and a bowl of pasta on a checked tablecloth" width="800" height="422"></div>
+ <div class="offer"><img src="art/petals.webp" alt=""><b>20% off your first order</b><span>Monday to Friday, in the app</span><br><button data-wcopy aria-label="Copy code LUNCHTAVOLA">LUNCHTAVOLA</button></div></main>
+ <div class="dock"><button class="btn" data-onb>Order now<svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button><p class="note" style="margin:8px 0 0"><button class="link" data-signin>Sign in</button> · <a class="link" href="https://maps.google.com/?q=${encodeURIComponent(STOP.spot+', '+STOP.place)}" target="_blank" rel="noopener">Find our truck</a></p></div>`,
 onboard:()=>`<main class="ob" aria-roledescription="carousel">
- <section style="--bgi:url(bg-frame.png);padding-top:24dvh" aria-label="1 of 3"><div class="pic">${draw(M('p1'))}</div><h2>Skip the lunch queue</h2><p class="mute">Order on your phone and collect at the red truck on ${STOP.spot.split(',')[0]}. Nothing to download.</p></section>
- <section style="--bgi:url(bg-thanks.png);padding-top:38dvh" aria-label="2 of 3"><h2>Pay your way</h2><p class="mute">Apple Pay, card online, or the card terminal when you collect.</p></section>
- <section style="--bgi:url(bg-soft.png);padding-top:12dvh" aria-label="3 of 3"><h2>We tell you when it's ready</h2><p class="mute">Get a text, a WhatsApp or an email, then show your code at the truck. Team orders come with one labelled bag per person.</p></section></main>
+ <section aria-label="1 of 3"><div class="art"><img class="main" src="art/ill-truck-flat.webp" alt="" width="520" height="259"><img class="bit" src="art/ill-tomato.webp" alt="" style="width:28%;left:-10%;top:-52%;transform:rotate(-10deg)"><img class="bit" src="art/ill-pizza.webp" alt="" style="width:28%;right:-8%;top:-52%;transform:rotate(12deg)"></div><h2>Skip the lunch queue</h2><p class="mute">Order on your phone and collect at the red truck on ${STOP.spot.split(',')[0]}. Nothing to download.</p></section>
+ <section aria-label="2 of 3"><div class="art" style="width:min(62%,240px)"><img class="main" src="art/ill-panini.webp" alt="" width="520" height="534"><img class="bit" src="art/ill-oil.webp" alt="" style="width:52%;right:-34%;bottom:-2%"></div><h2>Pay your way</h2><p class="mute">Apple Pay, card online, or the card terminal when you collect.</p></section>
+ <section aria-label="3 of 3"><div class="art" style="width:min(70%,270px)"><img class="main" src="art/ill-spaghetti.webp" alt="" width="520" height="469"><img class="bit" src="art/ill-tomato.webp" alt="" style="width:34%;left:-16%;bottom:-6%"></div><h2>We tell you when it's ready</h2><p class="mute">Get a text, a WhatsApp or an email, then show your code at the truck. Team orders come with one labelled bag per person.</p></section></main>
  <div class="dock"><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div><div class="dockrow"><button class="btn ghost" data-skip>Skip</button><button class="btn" data-next>Next</button></div></div>`,
-thanks:()=>{const p=st.past[0];return `<main style="padding-top:38dvh;text-align:center"><h2 style="font-size:34px;margin:0">Buon appetito</h2><p class="mute" style="margin:8px 0 0">Order ${esc(p.code)} collected. Lunch card: ${st.stamps} of 10 stamps.</p></main><div class="dock dockrow"><button class="btn ghost" data-rc="0">VAT receipt</button><button class="btn" data-go="home">Back to today</button></div>`},
-login:()=>{const a=st.auth,ph=a.tab!=='email',CHN={sms:'SMS',whatsapp:'WhatsApp',email:'email'};return `${top('',a.step==='enter'?(a.next==='checkout'?'checkout':'home'):'',a.step==='enter'?'close':'back')}<img class="authdeco" src="deco-sprig-green.png" alt=""><main>
+thanks:()=>{const p=st.past[0];return `<main style="padding-top:10dvh;text-align:center"><img src="art/ill-truck-foods.webp" alt="" width="800" height="338" style="display:block;width:100%;margin:0 0 24px"><h2 style="font-size:34px;margin:0">Buon appetito</h2><p class="mute" style="margin:8px 0 0">Order ${esc(p.code)} collected. Lunch card: ${st.stamps} of 10 stamps.</p></main><div class="dock dockrow"><button class="btn ghost" data-rc="0">VAT receipt</button><button class="btn" data-go="home">Back to today</button></div>`},
+login:()=>{const a=st.auth,ph=a.tab!=='email',CHN={sms:'SMS',whatsapp:'WhatsApp',email:'email'};return `${top('',a.step==='enter'?(a.next==='checkout'?'checkout':'home'):'',a.step==='enter'?'close':'back')}<img class="authdeco" src="art/ill-tomato.webp" alt=""><main>
  ${a.step==='enter'?`<h2 style="margin-top:4px;padding-right:64px">${a.next==='checkout'?'Sign in to order':'Sign in or create an account'}</h2><p class="mute">One account for your orders, receipts and lunch card. No password.</p>
  <div class="tabs t3" role="group" aria-label="Get my code by">${[['phone','SMS'],['whatsapp','WhatsApp'],['email','Email']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${a.tab===k}">${l}</button>`).join('')}</div>
  <form id="f1" novalidate>${ph?`<label class="f" for="ph">${a.tab==='whatsapp'?'WhatsApp number':'Mobile number'}</label><div class="phone"><input class="inp" value="+352" aria-label="Country code" id="cc" inputmode="tel" autocomplete="tel-country-code"><input class="inp" id="ph" inputmode="tel" autocomplete="tel-national" placeholder="621 123 456" value="${esc(a.val)}"></div>`:`<label class="f" for="em">Email</label><input class="inp" id="em" type="email" autocomplete="email" placeholder="name@company.com" value="${esc(a.val)}">`}
@@ -440,7 +464,7 @@ staff:()=>{const tabs=[['new','New',0],['prep','Preparing',1],['ready','Ready',2
  <p class="note">Prototype · sample orders. Actions here update the customer screens in this demo.</p></main>`}
 };
 
-function render(){const app=$('#app');app.innerHTML=S[st.screen]();app.classList.toggle('withtab',!!app.querySelector('nav.tab'));app.classList.toggle('wide',st.screen==='staff');const bgk=st.screen==='checkout'?(grand()?'':'bg-soft'):{splash:'bg-light',thanks:'bg-thanks'}[st.screen];app.classList.toggle('bg',!!bgk);app.style.setProperty('--bgi',bgk?`url(${bgk}.png)`:'none');
+function render(){const app=$('#app');app.innerHTML=S[st.screen]();app.classList.toggle('withtab',!!app.querySelector('nav.tab'));app.classList.toggle('wide',st.screen==='staff');const bgk=st.screen==='checkout'?(grand()?'':'bg-soft'):{}[st.screen];app.classList.toggle('bg',!!bgk);app.style.setProperty('--bgi',bgk?`url(${bgk}.png)`:'none');
  const m=app.querySelector('main');if(st.enter&&m)m.classList.add('enter');st.enter=false;st.dockIn=false;st.bump=false;
  const f=app.querySelector('.code input');if(f)f.focus();tick()}
 function sendCode(){const a=st.auth;a.ch=a.tab==='email'?'email':a.tab==='whatsapp'?'whatsapp':'sms';a.code=String(100000+Math.random()*900000|0);a.sentAt=Date.now();a.step='code';clearTimeout(a.t);a.t=setTimeout(()=>{if(st.screen==='login'&&st.auth.step==='code')otpNotif()},1200)}
@@ -505,6 +529,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if('signin' in D){st.auth.step='enter';st.auth.next='home';go('login');return}
  if('skip' in D){go('home');return}
  if('onb' in D){obi=0;go('onboard');return}
+ if(D.wcat){st.cat=D.wcat;go('menu');return}
+ if('wcopy' in D){try{navigator.clipboard.writeText('LUNCHTAVOLA')}catch(e){}toast('Code LUNCHTAVOLA copied');return}
  if('next' in D){const ob=$('.ob');if(obi<2){obi++;obDots();ob.scrollTo({left:obi*ob.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}else{st.auth.step='enter';st.auth.next='home';go('login')}return}
  if('picked' in D){finish(st.order);$('#notif').classList.remove('show');go('thanks');return}
  if(D.sf){st.sf=D.sf;st.hit='';render();return}
