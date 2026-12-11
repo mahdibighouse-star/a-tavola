@@ -75,10 +75,15 @@ p{margin:0 0 8px}
 .chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .chips button{min-height:40px;padding:0 16px;border:0;border-radius:999px;font:inherit;font-weight:600;font-size:15px;color:#fff;background:var(--basil);transition:transform 160ms var(--ease)}
 .chips button:nth-child(2){background:var(--act)}.chips button:active,.offer button:active{transform:scale(.97)}
-.scene{position:relative;margin:8px -20px 0}.scene img{display:block;width:100%;height:auto}
-.offer{position:relative;margin:-8px 8px 0;background:var(--act);color:#fff;border-radius:18px;padding:16px 16px 16px 76px;text-align:left;box-shadow:6px 6px 0 var(--basil)}
-.offer img{position:absolute;left:10px;top:50%;width:52px;transform:translateY(-50%)}
-.offer b{display:block;font-size:20px;line-height:1.15}.offer span{font-size:14px;opacity:.92}
+.wel .truck{display:block;width:min(64%,260px);height:auto;margin:8px auto 0}.wel .offer{margin-top:12px}
+.offer{position:relative;margin:20px 0 0;min-height:136px;padding:18px 44% 18px 18px;border-radius:20px;background:var(--act);color:#fff;text-align:left;box-shadow:6px 6px 0 var(--basil);isolation:isolate}
+.offer::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url(art/petals.webp) -34px -40px/150px no-repeat;opacity:.22;z-index:-1}
+.offer>img{position:absolute;right:-8px;top:50%;width:46%;max-width:190px;height:auto;transform:translateY(-50%) rotate(-6deg);filter:drop-shadow(0 10px 12px rgba(70,20,10,.3))}
+.offer b{display:block;font-size:22px;line-height:1.1}.offer span{display:block;margin-top:4px;font-size:14px;opacity:.92}
+.offer button svg{width:16px;height:16px;margin-right:6px;vertical-align:-3px}
+.promo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.promo .btn{min-height:48px;padding:0 20px;width:auto}
+.line.disc span:last-child{color:var(--basil);font-weight:600}
+.where{display:flex;align-items:center;gap:12px}.where img{width:38%;max-width:150px;height:auto;flex:none}
 .offer button{margin-top:8px;min-height:36px;padding:0 12px;border:1.5px dashed #fff;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;letter-spacing:.06em;transition:transform 160ms var(--ease)}
 .btn .arr{width:20px;height:20px;margin-left:8px}
 .ob .art{position:relative;width:min(78%,300px);margin:0 auto 24px}.ob .art .main{display:block;width:100%;height:auto}
@@ -271,7 +276,7 @@ const MENU=[
  {id:'p1',img:'art/ph-rigatoni.webp',cat:'Pasta',shape:'pasta',name:'Rigatoni all\'amatriciana',desc:'Tomato, guanciale, pecorino romano',price:12.5,c:['#f1c27d','#d9452b','#f6efe3'],al:['Gluten','Milk'],size:1},
  {id:'p2',cat:'Pasta',shape:'pasta',name:'Trofie al pesto',desc:'Basil pesto, green beans, potato, parmigiano',price:11.5,c:['#f3d79a','#5d9c3c','#f6efe3'],al:['Gluten','Milk','Nuts'],veg:1,size:1},
  {id:'p3',cat:'Pasta',shape:'lasagna',name:'Lasagna al forno',desc:'Slow ragù, béchamel, parmigiano',price:13,c:['#f0b45c','#c9452b','#fff3dc'],al:['Gluten','Milk','Egg'],out:1,size:1},
- {id:'n1',cat:'Panini',shape:'panino',name:'Focaccia mortadella',desc:'Mortadella, stracciatella, crushed pistachio',price:10.5,c:['#f2a7a0','#fbf6ee','#9cb85a'],al:['Gluten','Milk','Nuts']},
+ {id:'n1',img:'art/ph-panino.webp',cat:'Panini',shape:'panino',name:'Focaccia mortadella',desc:'Mortadella, stracciatella, crushed pistachio',price:10.5,c:['#f2a7a0','#fbf6ee','#9cb85a'],al:['Gluten','Milk','Nuts']},
  {id:'n2',cat:'Panini',shape:'panino',name:'Piadina caprese',desc:'Mozzarella, tomato, basil, olive oil',price:9.5,c:['#fbf6ee','#e2452b','#4f9a3c'],al:['Gluten','Milk'],veg:1},
  {id:'s1',cat:'Salads',shape:'salad',name:'Panzanella',desc:'Tomatoes, bread, cucumber, red onion, basil',price:9.8,c:['#e2452b','#88b54f','#e9c98f'],al:['Gluten'],veg:1},
  {id:'d1',cat:'Drinks',shape:'glass',name:'Limonata',desc:'Sicilian lemon, sparkling. 33 cl',price:3.5,c:['#fbe27a','#fff8d0'],al:[],quick:1},
@@ -300,14 +305,18 @@ const sum=items=>items.reduce((a,l)=>a+lineTotal(l),0);
 const desc=l=>[l.large?'Large':'',...l.x.map(id=>EXTRAS.find(e=>e.id===id).name)].filter(Boolean).join(', ');
 const others=()=>st.group?st.group.others:[];
 const grand=()=>sum(st.cart)+others().reduce((a,m)=>a+sum(m.items),0);
+const weekday=()=>{const d=new Date().getDay();return d>0&&d<6};
+const off=()=>st.promo?Math.round(grand()*20)/100:0,due=()=>grand()-off(),ot=o=>sum(o.items)-(o.off||0);
+function applyCode(c){c=c.trim().toUpperCase();if(!c)return 'Enter a code';if(c!=='LUNCHTAVOLA')return "That code doesn't exist";if(st.promoUsed)return 'This code is for your first order only';if(!weekday())return 'This code works Monday to Friday';st.promo=true;return ''}
+const offer=img=>st.promoUsed?'':`<div class="offer"><img src="${img}" alt="" width="520" height="515"><b>20% off your first order</b><span>Monday to Friday, in the app</span><button data-wcopy aria-label="Use code LUNCHTAVOLA">${st.promo?ic.check+'Applied':'LUNCHTAVOLA'}</button></div>`;
 const allItems=()=>[...st.cart.map(l=>({...l,who:'You'})),...others().flatMap(m=>m.items.map(l=>({...l,who:m.name})))];
 const who=(o,l,staff)=>o.group&&l.who?`<span class="small mute">${esc(staff&&l.who==='You'?'Organiser':l.who)} · </span>`:'';
 
 /* state */
-let st={screen:'home',cat:'Pasta',cart:[],user:null,order:null,group:null,notify:'sms',stamps:7,auth:{tab:'phone',val:'',step:'enter',next:'home'},name:null,slot:'12:15',payWith:'apple',dish:null,back:'home',sf:'new',hit:'',enter:true,dockIn:false,bump:false,
+let st={screen:'home',cat:'Pasta',cart:[],user:null,order:null,group:null,notify:'sms',stamps:7,auth:{tab:'phone',val:'',step:'enter',next:'home'},name:null,promo:false,promoUsed:false,slot:'12:15',payWith:'apple',dish:null,back:'home',sf:'new',hit:'',enter:true,dockIn:false,bump:false,
  past:[{code:'A12',date:'Mon 7 Dec',items:'Rigatoni all\'amatriciana, Limonata',total:16,pay:'apple',paidAt:'12:02'},{code:'B04',date:'Thu 3 Dec',items:'Piadina caprese',total:9.5,pay:'terminal',paidAt:'12:31'}]};
-try{const s=JSON.parse(localStorage.getItem('tavola2')||'null');if(s){st.user=s.user||null;st.name=s.name||null;st.past=s.past||st.past;st.stamps=s.stamps??st.stamps}}catch(e){}
-const save=()=>{try{localStorage.setItem('tavola2',JSON.stringify({user:st.user,name:st.name,past:st.past,stamps:st.stamps}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('tavola2')||'null');if(s){st.user=s.user||null;st.name=s.name||null;st.past=s.past||st.past;st.stamps=s.stamps??st.stamps;st.promoUsed=!!s.promoUsed}}catch(e){}
+const save=()=>{try{localStorage.setItem('tavola2',JSON.stringify({user:st.user,name:st.name,past:st.past,stamps:st.stamps,promoUsed:st.promoUsed}))}catch(e){}};
 const mk=(code,name,slot,step,items,pay,paidAt,age=0,group=null)=>({code,name,slot,step,items,pay,group,paid:pay!=='terminal'||step===3,paidAt:pay!=='terminal'||step===3?paidAt:'',token:code.toLowerCase()+'x7',since:Date.now()-age*60000,notify:'sms',notified:step>=2?'Text message sent':''});
 const w=(l,n)=>({...l,who:n});
 st.queue=[ /* sample orders for the staff view; age = minutes in the current step */
@@ -347,7 +356,7 @@ const top=(title,back,icon='back')=>`<div class="top">${back?`<button class="ib"
 const tabbar=cur=>`<nav class="tab" aria-label="Main">${[['home','Today'],['menu','Menu'],['orders','Orders']].map(([k,l])=>`<button data-go="${k}" ${cur===k?'aria-current="page"':''}>${ic[k]}${l}</button>`).join('')}</nav>`;
 const cartCount=()=>st.cart.reduce((a,l)=>a+l.q,0);
 const bagDock=()=>cartCount()?`<div class="dock${st.dockIn?' in':''}"><button class="btn bagbar" data-go="checkout"><b class="${st.bump?'bump':''}">${cartCount()}</b>View bag<span class="num">${eur(sum(st.cart))}</span></button></div>`:'';
-const payBadge=o=>o.paid?`<span class="paid">${ic.check}Paid · ${PAY[o.pay]}${o.paidAt?' · '+o.paidAt:''}</span>`:`<span class="topay">${ic.term}To pay at the truck · <span class="num">${eur(sum(o.items))}</span></span>`;
+const payBadge=o=>o.paid?`<span class="paid">${ic.check}Paid · ${PAY[o.pay]}${o.paidAt?' · '+o.paidAt:''}</span>`:`<span class="topay">${ic.term}To pay at the truck · <span class="num">${eur(ot(o))}</span></span>`;
 function dishRow(d){return `<div class="dish${d.out?' out':''}"><button class="dmain" ${d.out?'disabled':`data-dish="${d.id}"`}><span><h4>${d.name}</h4><span class="small mute">${d.desc}</span><br><span class="price num">${eur(d.price)}</span>${d.veg?' <span class="small veg">· Vegetarian</span>':''}</span><span class="pic">${draw(d)}${d.out?'<span class="tag">Sold out</span>':''}</span></button>${d.quick&&!d.out?`<button class="qadd" data-qadd="${d.id}" aria-label="Add ${esc(d.name)} to bag">${ic.plus}</button>`:''}</div>`}
 
 /* screens */
@@ -355,7 +364,7 @@ const S={
 home:()=>`<div class="top"><img class="logo" src="logo-wordmark.png" alt="A Tavola" style="flex:none"><span style="flex:1"></span><span class="chip" style="background:var(--basils);color:var(--basil)">Open now</span></div><main>
  <div class="stop"><img src="hero-bowl.jpg" alt="Burrata bowl with grilled vegetables, farro and basil"><div class="in"><img class="deco" src="deco-sprig-green.png" alt=""><h2>Lunch at ${STOP.place}</h2><div class="row"><span class="chip">${ic.pin}${STOP.spot}</span><span class="chip">${ic.clock}${STOP.open} – ${STOP.close}</span></div></div></div>
  ${st.order?`<button class="banner" data-go="status"><span class="dot"></span><span><b>${st.order.step===2?'Your lunch is ready':'Order '+st.order.code+' is being prepared'}</b><br><span class="small mute">Pickup ${st.order.slot} · show your ticket at the truck</span></span></button>`:''}
- <h3>Order ahead, skip the queue</h3><p class="mute">Choose your lunch and a pickup time, pay online or at the truck, then show your ticket. Nothing to download.</p>
+ ${offer('art/ph-panino-tray.webp')}<h3>Order ahead, skip the queue</h3><p class="mute">Choose your lunch and a pickup time, pay online or at the truck, then show your ticket. Nothing to download.</p>
  <h3>Today's favourites</h3>${MENU.filter(d=>['p1','n1','x1'].includes(d.id)).map(dishRow).join('')}
  ${st.group?`<button class="banner soft" data-go="group">${ic.people}<span><b>Group order ${st.group.code}</b><br><span class="small mute">${1+others().length} people · closes ${st.group.by}</span></span></button>`:`<button class="btn ghost" data-group style="min-height:44px;font-size:15px;margin-top:16px">${ic.people}Order for your team</button>`}
  <img class="sign" src="deco-sprig-red.png" alt=""><p class="note">Prototype · sample menu, prices and location</p></main>
@@ -377,11 +386,12 @@ checkout:()=>{const sub=grand(),later=st.payWith==='terminal',g=st.group,mail=st
  <button class="btn ghost" data-go="menu" style="min-height:48px;margin-top:8px">Add more</button>
  <h3>Payment</h3><div class="pay" role="radiogroup">${[['apple','Apple Pay','Fastest'],['google','Google Pay',''],['card','Card online','Visa, Mastercard'],['terminal','Pay at the truck','Card or phone on our terminal when you collect']].map(([k,n,s])=>`<label><input type="radio" name="pay" value="${k}" ${st.payWith===k?'checked':''}><span>${n}${s?`<small>${s}</small>`:''}</span></label>`).join('')}</div>
  <h3>When it's ready</h3><div class="pay" role="radiogroup" aria-label="Ready message">${opts.map(k=>`<label><input type="radio" name="notify" value="${k}" ${st.notify===k?'checked':''}><span>${NL[k][0]}<small>${NL[k][1]}${st.user&&k!=='none'?' · '+esc(st.user):''}</small></span></label>`).join('')}</div>
- <h3>Summary</h3><div class="line"><span>Subtotal</span><span>${eur(sub)}</span></div><div class="line"><span>Service fee</span><span>${eur(0)}</span></div><div class="line tot"><span>${later?'To pay at pickup':'Total'}</span><span>${eur(sub)}</span></div><p class="small mute">VAT included. ${later?'Your order is held until the end of your pickup slot.':'Free cancellation until 30 min before pickup.'}</p>
+ <h3>Promo code</h3>${st.promo?`<div class="line disc" style="align-items:center"><span>${ic.check} LUNCHTAVOLA · 20% off</span><button class="link" data-unpromo>Remove</button></div>`:`<form id="fpromo" class="promo" novalidate><input class="inp" id="pc" placeholder="Enter a code" autocapitalize="characters" autocomplete="off" aria-label="Promo code"><button class="btn ghost">Apply</button></form><div class="err" id="err" role="alert"></div>`}
+ <h3>Summary</h3><div class="line"><span>Subtotal</span><span>${eur(sub)}</span></div>${off()?`<div class="line disc"><span>First order 20% off</span><span>−${eur(off())}</span></div>`:''}<div class="line"><span>Service fee</span><span>${eur(0)}</span></div><div class="line tot"><span>${later?'To pay at pickup':'Total'}</span><span>${eur(due())}</span></div><p class="small mute">VAT included. ${later?'Your order is held until the end of your pickup slot.':'Free cancellation until 30 min before pickup.'}</p>
  ${st.user?`<p class="small mute">Signed in as ${esc(st.user)}</p>`:''}</main>
- <div class="dock"><button class="btn" data-pay>${!st.user?'Continue':later?'Place order':'Pay '}${st.user&&!later?`<span class="num">${eur(sub)}</span>`:''}</button></div>`:`<img src="art/ill-food-row.webp" alt="" width="800" height="458" style="display:block;width:78%;margin:4dvh auto 0"><h2>Your bag is empty</h2><p class="mute">Add something from today's menu.</p><button class="btn" data-go="menu">See the menu</button></main>`}`},
+ <div class="dock"><button class="btn" data-pay>${!st.user?'Continue':later?'Place order':'Pay '}${st.user&&!later?`<span class="num">${eur(due())}</span>`:''}</button></div>`:`<img src="art/ill-food-row.webp" alt="" width="800" height="458" style="display:block;width:78%;margin:4dvh auto 0"><h2>Your bag is empty</h2><p class="mute">Add something from today's menu.</p><button class="btn" data-go="menu">See the menu</button></main>`}`},
 group:()=>{const g=st.group;if(!g)return S.home();const tot=grand(),list=ls=>ls.map(l=>l.q+'× '+l.d.name).join(', ');
- return `${top('Group order','home')}<main><img class="band" src="pattern.jpg" alt=""><h2>Lunch for the team</h2><p class="mute">Share the link. Everyone adds their own dishes, you pay once and collect it all, with a labelled bag per person.</p>
+ return `${top('Group order','home')}<main><img src="art/ill-truck-scene.webp" alt="" width="800" height="422" style="display:block;width:100%;height:auto"><h2>Lunch for the team</h2><p class="mute">Share the link. Everyone adds their own dishes, you pay once and collect it all, with a labelled bag per person.</p>
  <div class="card" style="margin-top:12px"><div class="grp" style="margin:0"><span class="small mute">Invite code</span><span class="req">Closes ${g.by}</span></div><div class="gcode">${g.code}</div><button class="btn" data-copy>Copy invite link</button></div>
  <h3>Order closes at</h3><div class="slots" role="group" aria-label="Order closes at">${['11:15','11:30','11:45'].map(t=>`<button data-by="${t}" aria-pressed="${g.by===t}">${t}</button>`).join('')}</div><p class="small mute" style="margin-top:8px">At this time the order goes to the kitchen and can't be changed.</p>
  <h3>People · ${1+g.others.length}</h3>
@@ -396,7 +406,7 @@ receipt:()=>{const p=st.past[st.rc],ls=linesOf(p),net=p.total/(1+VAT),inv=p.co;
  return `${top('Receipt','orders')}<main><div class="doc"><img class="deco" src="deco-sprig-top.png" alt=""><img src="logo-wordmark.png" alt="A Tavola" style="height:28px"><p class="small seller" style="margin:8px 0 0"><span class="ph">${SELLER.name}</span><br><span class="ph">${SELLER.addr}</span><br>VAT no. <span class="ph">${SELLER.vat}</span> · <span class="ph">${SELLER.rcs}</span></p>
  <h2 style="margin:16px 0 4px">${inv?'VAT invoice':'VAT receipt'}</h2><p class="small mute" style="margin:0">No. T-2026-${esc(p.code)} · ${esc(p.date)}${p.paidAt?' '+esc(p.paidAt):''} · order ${esc(p.code)}</p>
  ${inv?`<p class="small" style="margin:12px 0 0"><b>Billed to</b><br>${esc(p.co)}${p.cvat?'<br>VAT no. '+esc(p.cvat):''}</p>`:''}
- <div style="margin-top:12px">${ls.map(([q,n,t])=>`<div class="line"><span>${q}× ${esc(n)}</span><span class="num">${eur(t)}</span></div>`).join('')}</div>
+ <div style="margin-top:12px">${ls.map(([q,n,t])=>t<0?`<div class="line disc"><span>${esc(n)}</span><span class="num">−${eur(-t)}</span></div>`:`<div class="line"><span>${q}× ${esc(n)}</span><span class="num">${eur(t)}</span></div>`).join('')}</div>
  <div class="line"><span>Total excl. VAT</span><span class="num">${eur(net)}</span></div><div class="line"><span>VAT ${VAT*100}%</span><span class="num">${eur(p.total-net)}</span></div><div class="line tot"><span>Total incl. VAT</span><span class="num">${eur(p.total)}</span></div>
  <p class="small mute">Paid with ${esc(PAY[p.pay]||'Card')}${p.paidAt?' at '+esc(p.paidAt):''}</p></div>
  <div class="noprint">${inv?'':`<h3>Need it for your company?</h3><form id="coinv" novalidate><label class="f" for="co">Company name</label><input class="inp" id="co" autocomplete="organization"><label class="f" for="cvat" style="margin-top:12px">Company VAT number (optional)</label><input class="inp" id="cvat" placeholder="LU12345678"><div class="err" id="err" role="alert"></div><button class="btn ghost" style="margin-top:12px">Turn into a VAT invoice</button></form>`}
@@ -405,8 +415,8 @@ receipt:()=>{const p=st.past[st.rc],ls=linesOf(p),net=p.total/(1+VAT),inv=p.co;
 splash:()=>`<main class="wel"><span class="pill">Today's specials</span><img class="logo" src="logo-wordmark.png" alt="A Tavola"><p class="kick">Italian lunch food truck</p>
  <h1>Fresh <em>Italian lunch</em>, on the move</h1><p>Panini, fresh pasta and Italian classics, served hot from our truck.</p>
  <div class="chips">${[['Pasta','Pasta'],['Panini','Panini'],['Salads','Insalata']].map(([c,l])=>`<button data-wcat="${c}">${l}</button>`).join('')}</div>
- <div class="scene"><img src="art/ill-truck-scene.webp" alt="The A Tavola truck with a panino and a bowl of pasta on a checked tablecloth" width="800" height="422"></div>
- <div class="offer"><img src="art/petals.webp" alt=""><b>20% off your first order</b><span>Monday to Friday, in the app</span><br><button data-wcopy aria-label="Copy code LUNCHTAVOLA">LUNCHTAVOLA</button></div></main>
+ <img class="truck" src="art/ill-truck.webp" alt="The A Tavola food truck" width="520" height="301">
+ ${offer('art/ph-rigatoni-top.webp')}</main>
  <div class="dock"><button class="btn" data-onb>Order now<svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button><p class="note" style="margin:8px 0 0"><button class="link" data-signin>Sign in</button> · <a class="link" href="https://maps.google.com/?q=${encodeURIComponent(STOP.spot+', '+STOP.place)}" target="_blank" rel="noopener">Find our truck</a></p></div>`,
 onboard:()=>`<main class="ob" aria-roledescription="carousel">
  <section aria-label="1 of 3"><div class="art"><img class="main" src="art/ill-truck-flat.webp" alt="" width="520" height="259"><img class="bit" src="art/ill-tomato.webp" alt="" style="width:28%;left:-10%;top:-52%;transform:rotate(-10deg)"><img class="bit" src="art/ill-pizza.webp" alt="" style="width:28%;right:-8%;top:-52%;transform:rotate(12deg)"></div><h2>Skip the lunch queue</h2><p class="mute">Order on your phone and collect at the red truck on ${STOP.spot.split(',')[0]}. Nothing to download.</p></section>
@@ -431,20 +441,20 @@ login:()=>{const a=st.auth,ph=a.tab!=='email',CHN={sms:'SMS',whatsapp:'WhatsApp'
  <h3>When your lunch is ready</h3><div class="pay" role="radiogroup" aria-label="Ready message">${(st.user.includes('@')?['email','none']:['sms','whatsapp','none']).map(k=>`<label><input type="radio" name="notify" value="${k}" ${st.notify===k?'checked':''}><span>${NL[k][0]}<small>${k==='none'?NL[k][1]:esc(st.user)}</small></span></label>`).join('')}</div>
  <div class="err" id="err" role="alert"></div><button class="btn">Continue</button></form>`}</main>`},
 status:()=>{const o=st.order;if(!o)return S.orders();const s=o.step,ready=s===2,lab=['Received','Preparing','Ready'],q=qrSvg('TAVOLA:'+o.code+':'+o.token);
- return `${top('Your ticket','home','close')}<main><div class="ticket${ready?' ready':''}">${ready?`<svg class="steam" viewBox="0 0 64 30" aria-hidden="true"><path d="M20 28c-6-6 6-10 0-18"/><path d="M32 28c-6-7 6-12 0-24"/><path d="M44 28c-6-6 6-10 0-18"/></svg>`:''}<div style="font-weight:500">${ready?'Ready · come and grab it':'Pickup at '+o.slot}</div><span class="tcode">${o.code}</span><div class="small">${esc(o.name||'')}</div><div class="qr">${q||o.code}</div><div class="small">Show this at the truck · staff scan it</div>${o.paid?'':`<div class="due">To pay at pickup: <span class="num">${eur(sum(o.items))}</span> on the card terminal</div>`}</div>
+ return `${top('Your ticket','home','close')}<main><div class="ticket${ready?' ready':''}">${ready?`<svg class="steam" viewBox="0 0 64 30" aria-hidden="true"><path d="M20 28c-6-6 6-10 0-18"/><path d="M32 28c-6-7 6-12 0-24"/><path d="M44 28c-6-6 6-10 0-18"/></svg>`:''}<div style="font-weight:500">${ready?'Ready · come and grab it':'Pickup at '+o.slot}</div><span class="tcode">${o.code}</span><div class="small">${esc(o.name||'')}</div><div class="qr">${q||o.code}</div><div class="small">Show this at the truck · staff scan it</div>${o.paid?'':`<div class="due">To pay at pickup: <span class="num">${eur(ot(o))}</span> on the card terminal</div>`}</div>
  <div class="track${ready?' done':''}"><i style="transform:scaleX(${[.17,.55,1][s]})"></i></div><div class="steplbl">${lab.map((l,i)=>`<span class="${i===s?'on':''}">${l}</span>`).join('')}</div>
  <p class="small mute" style="margin-top:12px">${o.notify==='none'?'No ready message. Keep this page open.':o.notified?`${o.notified} to ${esc(o.contact||o.name)}`:`We'll send ${o.notify==='email'?'an':'a'} ${CHL[o.notify]} to ${esc(o.contact||o.name)} when it's ready`}</p>
  ${o.group?`<h3>Group order ${o.group.code}</h3><p class="small mute">${o.group.people} people · one labelled bag per person</p>`:''}
- <h3>Where</h3><div class="card"><b>${STOP.spot}</b><br><span class="mute small">${STOP.place} · the red truck with the striped awning</span></div>
- <h3>Order</h3>${o.items.map(l=>`<div class="line"><span>${who(o,l)}${l.q}× ${l.d.name}${desc(l)?`<br><span class="small mute">${desc(l)}</span>`:''}</span><span>${eur(lineTotal(l))}</span></div>`).join('')}<div class="line tot"><span>${o.paid?'Paid':'To pay'}</span><span>${eur(sum(o.items))}</span></div><p>${payBadge(o)}</p></main>
+ <h3>Where</h3><div class="card where"><img src="art/ill-truck-flat.webp" alt="The A Tavola truck" width="520" height="259"><span><b>${STOP.spot}</b><br><span class="mute small">${STOP.place} · look for this truck</span></span></div>
+ <h3>Order</h3>${o.items.map(l=>`<div class="line"><span>${who(o,l)}${l.q}× ${l.d.name}${desc(l)?`<br><span class="small mute">${desc(l)}</span>`:''}</span><span>${eur(lineTotal(l))}</span></div>`).join('')}${o.off?`<div class="line disc"><span>First order 20% off</span><span>−${eur(o.off)}</span></div>`:''}<div class="line tot"><span>${o.paid?'Paid':'To pay'}</span><span>${eur(ot(o))}</span></div><p>${payBadge(o)}</p></main>
  <div class="dock">${ready&&o.paid?`<button class="btn basil" data-picked>I picked up my lunch</button>`:`<button class="btn ghost" data-go="home">Back to today</button>`}</div>`},
 orders:()=>`${top('Orders')}<main>${st.order?`<button class="banner" data-go="status"><span class="dot"></span><span><b>Active order ${st.order.code}</b><br><span class="small mute">Pickup ${st.order.slot} · tap for your ticket</span></span></button>`:''}
- <div class="card" style="margin-top:12px"><b>Lunch card</b><p class="small mute" style="margin:2px 0 0">10 lunches = 1 free pasta. ${10-st.stamps} to go</p><div class="stamps">${[...Array(10)].map((_,i)=>`<span class="${i<st.stamps?'on':''}">${i<st.stamps?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</span>`).join('')}</div></div>
+ <div class="card" style="margin-top:12px;position:relative;padding-right:96px"><img src="art/ph-rigatoni-top.webp" alt="" width="520" height="515" style="position:absolute;right:-6px;top:-14px;width:96px;height:auto"><b>Lunch card</b><p class="small mute" style="margin:2px 0 0">10 lunches = 1 free pasta. ${10-st.stamps} to go</p><div class="stamps">${[...Array(10)].map((_,i)=>`<span class="${i<st.stamps?'on':''}">${i<st.stamps?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>':''}</span>`).join('')}</div></div>
  <h3>Past orders</h3>${st.past.map((p,i)=>`<details class="past"><summary><span><b>${esc(p.date)}</b> · <span class="num">${eur(p.total)}</span><br><span class="small mute">${esc(p.items)}</span></span><button data-re="${i}">Reorder</button></summary><div class="rcpt"><div class="line"><span>Order</span><span>${esc(p.code)}</span></div><div class="line"><span>Paid with</span><span>${esc(PAY[p.pay]||'Card')}</span></div><div class="line"><span>Paid at</span><span>${esc(p.paidAt||'–')}</span></div><div class="line tot"><span>Total, VAT incl.</span><span>${eur(p.total)}</span></div><button class="link" data-rc="${i}" style="margin-top:8px">View VAT receipt</button></div></details>`).join('')}
  ${st.user?`<p class="note">Signed in as ${st.name?esc(st.name)+' · ':''}${esc(st.user)} <button class="link" data-out>Sign out</button></p>`:''}<img class="sign" src="deco-sprig-top.png" alt=""><p class="note"><button class="link" data-go="staff">Open the staff view</button></p></main>${bagDock()}${tabbar('orders')}`,
 staff:()=>{const tabs=[['new','New',0],['prep','Preparing',1],['ready','Ready',2],['done','Picked up',3]],cur=tabs.find(t=>t[0]===st.sf);
  const list=st.queue.filter(o=>o.step===cur[2]).sort((a,b)=>cur[2]<3?a.since-b.since:a.slot.localeCompare(b.slot)),open=st.queue.filter(o=>o.step<3);
- const paid=st.queue.filter(o=>o.paid),online=paid.filter(o=>o.pay!=='terminal').reduce((a,o)=>a+sum(o.items),0),term=paid.filter(o=>o.pay==='terminal').reduce((a,o)=>a+sum(o.items),0),due=st.queue.filter(o=>!o.paid).reduce((a,o)=>a+sum(o.items),0);
+ const paid=st.queue.filter(o=>o.paid),online=paid.filter(o=>o.pay!=='terminal').reduce((a,o)=>a+ot(o),0),term=paid.filter(o=>o.pay==='terminal').reduce((a,o)=>a+ot(o),0),due=st.queue.filter(o=>!o.paid).reduce((a,o)=>a+ot(o),0);
  const act=[['Start preparing',''],['Mark ready','basil'],['Hand over','ghost']];
  return `<div class="top"><img class="logo" src="logo-wordmark.png" alt="A Tavola" style="height:28px"><h1 style="margin-left:6px">Staff</h1><button class="btn ghost" style="width:auto;min-height:44px;font-size:15px" data-go="home">Customer view</button></div><main>
  <p class="mute">${STOP.spot} · ${STOP.open} – ${STOP.close}</p>
@@ -489,17 +499,17 @@ const quiet=()=>st.screen!=='dish'&&st.screen!=='login';
 function addToBag(line){const was=cartCount();st.cart.push(line);st.dockIn=!was;st.bump=!!was;toast(line.d.name+' added to your bag')}
 
 /* order progress: demo timing until staff takes over */
-function place(){const later=st.payWith==='terminal',n=st.past.length+13,g=st.group;st.order={code:'A'+n,name:st.name||st.user,contact:st.user,slot:st.slot,items:allItems(),step:0,pay:st.payWith,paid:!later,paidAt:later?'':now(),token:tokenFor(),since:Date.now(),notify:st.notify,notified:'',group:g?{code:g.code,people:1+g.others.length}:null};st.queue.push(st.order);st.cart=[];st.group=null;startOrder();go('status')}
+function place(){const later=st.payWith==='terminal',n=st.past.length+13,g=st.group;st.order={code:'A'+n,name:st.name||st.user,contact:st.user,slot:st.slot,items:allItems(),off:off(),step:0,pay:st.payWith,paid:!later,paidAt:later?'':now(),token:tokenFor(),since:Date.now(),notify:st.notify,notified:'',group:g?{code:g.code,people:1+g.others.length}:null};st.queue.push(st.order);st.cart=[];st.group=null;if(st.promo){st.promo=false;st.promoUsed=true;save()}startOrder();go('status')}
 function openXP(){const sh=$('#sheet');sh.innerHTML=`<div><div class="grp" style="margin:0 0 8px"><b style="font-size:20px">Apple Pay</b><button class="link" data-xpno>Cancel</button></div>
  <div class="line"><span class="mute">Card</span><span>${XP.card}</span></div><div class="line"><span class="mute">Contact</span><span>${XP.phone}</span></div><div class="line"><span class="mute">Pickup</span><span>${st.slot} · ${STOP.spot}</span></div>
- <div class="line"><span>Pay A Tavola</span><span class="big">${eur(grand())}</span></div><button class="btn appay" data-xpok style="margin-top:12px">Confirm with Face ID</button><p class="small mute" style="text-align:center;margin:8px 0 0">Prototype · sample card and contact</p></div>`;
+ <div class="line"><span>Pay A Tavola</span><span class="big">${eur(due())}</span></div><button class="btn appay" data-xpok style="margin-top:12px">Confirm with Face ID</button><p class="small mute" style="text-align:center;margin:8px 0 0">Prototype · sample card and contact</p></div>`;
  requestAnimationFrame(()=>sh.classList.add('show'));sh.querySelector('[data-xpok]').focus()}
 function closeXP(){$('#sheet').classList.remove('show')}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeXP()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeXP()});
 let timers=[];function startOrder(){timers.forEach(clearTimeout);const o=st.order;timers=[setTimeout(()=>{if(o.step<1){o.step=1;o.since=Date.now();if(quiet())render()}},4000),setTimeout(()=>{if(o.step<2){o.step=2;o.since=Date.now();notifyReady(o);if(quiet())render()}},11000)]}
 function finish(o){o.step=3;if(!o.paid){o.paid=true;o.paidAt=now()}
- if(o===st.order){timers.forEach(clearTimeout);st.past.unshift({code:o.code,date:new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),items:o.items.map(l=>l.d.name).join(', '),lines:o.items.map(l=>[l.q,l.d.name+(desc(l)?' ('+desc(l)+')':''),lineTotal(l)]),total:sum(o.items),pay:o.pay,paidAt:o.paidAt});st.stamps=Math.min(10,st.stamps+1);st.order=null;save()}}
+ if(o===st.order){timers.forEach(clearTimeout);st.past.unshift({code:o.code,date:new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),items:o.items.map(l=>l.d.name).join(', '),lines:o.items.map(l=>[l.q,l.d.name+(desc(l)?' ('+desc(l)+')':''),lineTotal(l)]).concat(o.off?[[1,'First order 20% off (LUNCHTAVOLA)',-o.off]]:[]),total:ot(o),pay:o.pay,paidAt:o.paidAt});st.stamps=Math.min(10,st.stamps+1);st.order=null;save()}}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
  if(D.re!==undefined){e.preventDefault();const p=st.past[+D.re];p.items.split(', ').forEach(n=>{const d=MENU.find(m=>m.name===n);if(d&&!d.out)st.cart.push(it(d.id))});toast('Added to your bag');go('checkout');return}
@@ -530,7 +540,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if('skip' in D){go('home');return}
  if('onb' in D){obi=0;go('onboard');return}
  if(D.wcat){st.cat=D.wcat;go('menu');return}
- if('wcopy' in D){try{navigator.clipboard.writeText('LUNCHTAVOLA')}catch(e){}toast('Code LUNCHTAVOLA copied');return}
+ if('wcopy' in D){if(st.promo)return;const er=applyCode('LUNCHTAVOLA');render();toast(er||'20% off added · you see it at checkout');return}
+ if('unpromo' in D){st.promo=false;render();return}
  if('next' in D){const ob=$('.ob');if(obi<2){obi++;obDots();ob.scrollTo({left:obi*ob.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}else{st.auth.step='enter';st.auth.next='home';go('login')}return}
  if('picked' in D){finish(st.order);$('#notif').classList.remove('show');go('thanks');return}
  if(D.sf){st.sf=D.sf;st.hit='';render();return}
@@ -556,6 +567,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.closest('.code')){t.
 document.addEventListener('keydown',e=>{const t=e.target;if(t.closest&&t.closest('.code')&&e.key==='Backspace'&&!t.value&&t.previousElementSibling)t.previousElementSibling.focus()});
 document.addEventListener('paste',e=>{const t=e.target;if(!t.closest||!t.closest('.code'))return;const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(!d)return;e.preventDefault();[...t.closest('.code').children].forEach((inp,i)=>inp.value=d[i]||'');if(d.length===6)$('#f2').requestSubmit()});
 document.addEventListener('submit',e=>{e.preventDefault();const err=$('#err');
+ if(e.target.id==='fpromo'){const er=applyCode($('#pc').value);if(er){err.textContent=er;$('#pc').focus();return}render();toast('20% off applied');return}
  if(e.target.id==='find'){const raw=$('#fc').value.trim().toUpperCase(),code=(raw.match(/[A-Z]\d+/)||[''])[0],o=st.queue.find(q=>q.code===code);
   if(!o){toast(code?'No order '+code+' today':'Type or scan a code');return}
   st.sf=['new','prep','ready','done'][o.step];st.hit=o.code;render();const el=document.getElementById('o-'+o.code);if(el)el.scrollIntoView({block:'center'});toast('Found '+o.code+' · '+o.name);return}
