@@ -1,6 +1,9 @@
 # A Tavola: design upgrades plan
 
-Status key: **Done** = live in pull request #2 · **Next** = proposed, not built yet.
+**Update 11 Dec 2026: everything marked Next below is now built and live.**
+- Exception: `logo-full.png` still says the old name "Tavola", so the correct wordmark is used instead.
+- New tabs: Today · Menu · Rewards · Orders · Profile.
+- Sample data still to confirm before launch: the schedule spots, point values, calories and the truck phone number.
 
 ## 1. New ways to use the pictures and illustrations
 
