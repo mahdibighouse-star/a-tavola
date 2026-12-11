@@ -294,6 +294,22 @@ nav.tab{grid-template-columns:repeat(5,1fr)}nav.tab button{font-size:12px}
 .ophoto{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--card);border:1px dashed var(--line);display:grid;place-items:center}.ophoto img{width:100%;height:100%;object-fit:cover}
 .ofs{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}.ofs .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:40px;font-size:15px}
 .lbl{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+.dhero{position:relative;margin:0 -16px;height:min(88vw,380px);background:url(pattern.jpg) center/cover;display:grid;place-items:center;overflow:hidden}
+.dhero::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 30%,transparent)}
+.dhero>.photo,.dhero>svg{position:relative;margin-top:24px;width:min(80%,330px);height:auto;filter:drop-shadow(0 18px 22px rgba(42,23,18,.28))}
+.dhero>svg{width:min(64%,250px);background:var(--bg);border-radius:50%}
+.dback{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));left:16px;width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center}.dback svg{width:22px;height:22px}
+.dhero .fav{top:max(18px,calc(env(safe-area-inset-top) + 4px));right:16px;width:48px;height:48px;z-index:2}
+.dhero .badge{top:auto;bottom:34px;left:16px}
+.dsheet{position:relative;margin:-22px -16px 0;padding:22px 16px 4px;background:var(--bg);border-radius:24px 24px 0 0}
+.dkick{display:flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:15px;color:var(--basil)}.dkick svg{width:18px;height:18px}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-top:6px}
+.dhead h2{flex:1;min-width:0;overflow-wrap:anywhere;margin:0;padding:0;font-size:clamp(26px,7.4vw,32px);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.02}
+.dhead b{flex:none;font-size:22px;color:var(--act);white-space:nowrap;line-height:1.3}
+.dcards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.dcards div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.dcards b{font-size:16px}.dcards span{font-size:14px;color:var(--mute,#7a6a62);line-height:1.35}
+.ddesc{font-size:17px;line-height:1.5;margin:16px 0 0}
 </style>
 </head>
 <body>
@@ -345,7 +361,7 @@ const TH=[[3,6],[8,12],[5,10]],LB=['Waiting ','Cooking ','Ready for ']; /* staff
 const steamIco='<svg viewBox="0 0 26 20" aria-hidden="true"><path d="M7 18c-4-4 4-6 0-12"/><path d="M13 18c-4-5 4-8 0-16"/><path d="M19 18c-4-4 4-6 0-12"/></svg>';
 
 /* owner content: the owner edits it in Staff → Owner settings; saved online when SB is set, else on this device */
-const SB={url:'',key:''}; /* Supabase project URL and publishable key, filled in once the project exists */
+const SB={url:'https://kgsvdyyhzbqylfpldmcm.supabase.co',key:'sb_publishable_0tDSOrsun0EVUE18hHxwPw_4-oLsale'}; /* Supabase project URL and publishable key, filled in once the project exists */
 const ALG=['Gluten','Milk','Egg','Nuts','Peanuts','Soy','Fish','Crustaceans','Molluscs','Celery','Mustard','Sesame','Sulphites','Lupin'];
 const SHAPE={Pasta:'pasta',Panini:'panino',Salads:'salad',Drinks:'glass',Desserts:'tiramisu'};
 const clean=(v,n=120)=>String(v??'').replace(/[<>"`]/g,'').trim().slice(0,n); /* owner text is data, never markup */
@@ -365,7 +381,7 @@ function applyContent(c){if(!c||typeof c!=='object')return;
 try{applyContent(JSON.parse(localStorage.getItem('atavola-content')||'null'))}catch(e){}
 if(SB.url)fetch(SB.url+'/rest/v1/content?id=eq.1&select=value',{headers:{apikey:SB.key}}).then(r=>r.json()).then(r=>{if(r[0]){applyContent(r[0].value);try{localStorage.setItem('atavola-content',JSON.stringify(r[0].value))}catch(e){}if(st.screen!=='owner')render()}}).catch(()=>{});
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('atavola:'+t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-async function ownerCall(body){if(SB.url){const r=await fetch(SB.url+'/functions/v1/owner',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key,Authorization:'Bearer '+SB.key},body:JSON.stringify({pin:st.pin,...body})});const j=await r.json().catch(()=>({error:'No answer from the server'}));if(!r.ok||j.error)throw new Error(j.error||'Could not save');return j}
+async function ownerCall(body){if(SB.url){const r=await fetch(SB.url+'/functions/v1/owner',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key},body:JSON.stringify({pin:st.pin,...body})});const j=await r.json().catch(()=>({error:'No answer from the server'}));if(!r.ok||j.error)throw new Error(j.error||'Could not save');return j}
  /* no database yet: passcode and edits stay on this device */
  const h=await sha(st.pin),k=localStorage.getItem('atavola-pin');if(!k)localStorage.setItem('atavola-pin',h);else if(k!==h)throw new Error('Wrong passcode');
  if(body.content)localStorage.setItem('atavola-content',JSON.stringify(body.content));return body.photo?{url:body.photo}:{ok:1}}
@@ -466,10 +482,13 @@ menu:()=>`${top("Today's menu")}<main>${st.group?`<button class="banner soft" da
  return `<div class="cats" role="toolbar" aria-label="Filters">${[['veg','Vegetarian'],['cheap','Under €10'],['ng','No gluten'],['fav','Favourites']].map(([k,l])=>`<button class="chipb" data-mf="${k}" aria-pressed="${!!f[k]}">${k==='fav'?ic.heart:''}${l}</button>`).join('')}</div>
  ${any?`<p class="small mute" style="margin:4px 0 0">${list.length} dish${list.length===1?'':'es'} · <button class="link" data-mfclear>Clear</button></p>`:`<div class="cats" role="toolbar" aria-label="Categories">${CATS.map(c=>`<button class="chipb" data-cat="${c}" aria-pressed="${st.cat===c}">${CIMG[c]?`<img src="${CIMG[c]}" alt="">`:''}${c}</button>`).join('')}</div>`}
  ${list.map(dishRow).join('')||'<p class="mute">No dish matches. Try another word or filter.</p>'}${nh?`<p class="small mute">${nh} dish${nh===1?' is':'es are'} hidden for your food settings. <button class="link" data-go="profile">Change</button></p>`:''}`})()}</main>${bagDock()}${tabbar('menu')}`,
-dish:()=>{const d=st.dish,l=st.draft,full=l.x.length>=MAXX;return `${top('',st.back,'close')}<main><div class="hero${d.img?' ph':''}">${d.id===DOTD?'<span class="badge">Dish of the day</span>':''}${draw(d)}${heart(d.id)}</div><h2>${d.name}</h2><p class="mute">${d.desc}</p><p style="font-weight:600;font-size:18px"><span class="num">${eur(d.price)}</span>${d.veg?' <span class="small veg">· Vegetarian</span>':''}</p><p class="small mute" style="margin:-8px 0 0">Calories: <span class="ph">[to confirm with the kitchen]</span></p>
+dish:()=>{const d=st.dish,l=st.draft,full=l.x.length>=MAXX;return `<main><div class="dhero"><button class="dback" data-go="${st.back}" aria-label="Close">${ic.back}</button>${d.id===DOTD?'<span class="badge">Dish of the day</span>':''}${draw(d)}${heart(d.id)}</div>
+ <div class="dsheet"><p class="dkick">${ic.menu}${d.cat}${d.veg?' · <span class="veg">Vegetarian</span>':''}</p>
+ <div class="dhead"><h2>${d.name}</h2><b class="num">${eur(d.price)}</b></div>
+ <div class="dcards"><div><b>Allergens</b><span>${d.al.length?d.al.join(' · '):'None listed'}</span></div><div><b>Calories</b><span class="ph">[to confirm with the kitchen]</span></div></div>
+ <p class="ddesc">${d.desc}</p></div>
  ${d.size?`<div class="grp"><h3>Portion</h3><span class="req need">Choose 1</span></div>${[['0','Regular',0],['1','Large',LARGE]].map(([v,n,p])=>`<label class="opt"><span><input type="radio" name="size" value="${v}" ${+v===l.large?'checked':''}>${n}</span><span class="mute num">${p?'+'+eur(p):''}</span></label>`).join('')}`:''}
  ${['Pasta','Panini','Salads'].includes(d.cat)?`<div class="grp"><h3>Extras</h3><span class="req">Optional · up to ${MAXX}</span></div>${EXTRAS.map(e=>{const on=l.x.includes(e.id),dis=full&&!on;return `<label class="opt${dis?' dis':''}"><span><input type="checkbox" data-x="${e.id}" ${on?'checked':''} ${dis?'disabled':''}>${e.name}</span><span class="mute num">+${eur(e.p)}</span></label>`}).join('')}`:''}
- <h3>Allergens</h3><div class="allerg">${d.al.length?d.al.map(a=>`<span>${a}</span>`).join(''):'<span>None listed</span>'}</div>
  <label class="f" for="note" style="margin-top:24px">Note for the kitchen</label><input class="inp" id="note" placeholder="No onions, extra crispy" value="${esc(l.note)}"></main>
  <div class="dock"><div class="dockrow"><div class="qty"><button data-q="-1" aria-label="One less">−</button><output aria-live="polite">${l.q}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn" data-add>Add · <span class="num">${eur(lineTotal(l))}</span></button></div></div>`},
 checkout:()=>{if(!st.promo&&!st.promoOff&&!st.promoUsed&&weekday()&&grand())st.promo=true;const sub=grand(),later=st.payWith==='terminal',g=st.group,mail=st.user&&st.user.includes('@'),opts=!st.user?['sms','whatsapp','email','none']:mail?['email','none']:['sms','whatsapp','none'];if(!opts.includes(st.notify))st.notify=opts[0];
@@ -765,7 +784,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if('notif' in D){$('#notif').classList.remove('show');go('status');return}
 });
 document.addEventListener('change',e=>{const t=e.target;
- if(t.id==='ofile'&&t.files[0]){toast('Uploading photo…');shrink(t.files[0]).then(d=>ownerCall({photo:d})).then(r=>{st.oimg=r.url;keepY();toast('Photo ready · press Save dish')}).catch(er=>toast(er.message));return}
+ if(t.id==='ofile'&&t.files[0]){toast('Uploading photo…');shrink(t.files[0]).then(d=>ownerCall({photo:d})).then(r=>{st.oimg=r.url;const y=scrollY;render();scrollTo(0,y);toast('Photo ready · press Save dish')}).catch(er=>toast(er.message));return}
  if(t.dataset.x){const x=st.draft.x;t.checked?x.push(t.dataset.x):x.splice(x.indexOf(t.dataset.x),1);st.draft.note=$('#note').value;const y=scrollY;render();scrollTo(0,y)}
  if(t.name==='size'){st.draft.large=+t.value;st.draft.note=$('#note').value;const y=scrollY;render();scrollTo(0,y)}
  if(t.name==='pay'){st.payWith=t.value;const y=scrollY;render();scrollTo(0,y)}
