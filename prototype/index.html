@@ -66,7 +66,7 @@ p{margin:0 0 8px}
 .ob{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0;height:100dvh;overscroll-behavior-x:contain}
 .ob::-webkit-scrollbar{display:none}
 .wel{text-align:center;padding:20px 20px 200px}
-.wel .pill{display:inline-block;background:var(--basil);color:#fff;font-weight:600;font-size:14px;padding:6px 16px;border-radius:999px;transform:rotate(-2deg)}
+.wel .pill{display:inline-block;background:var(--basil);color:#fff;font-weight:600;font-size:14px;padding:6px 16px;border-radius:999px;rotate:-2deg}
 .wel .logo{width:210px;max-width:62%;display:block;margin:14px auto 2px}
 .wel .kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 auto}
 .wel h1{font-size:clamp(30px,9vw,38px);line-height:1.05;margin:22px 0 10px;font-weight:700;text-wrap:balance}
@@ -259,6 +259,7 @@ nav.tab button[aria-current=page]{color:var(--act)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="notif" id="notif" role="status" aria-live="polite"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Apple Pay"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
@@ -419,11 +420,11 @@ splash:()=>`<main class="wel"><span class="pill">Today's specials</span><img cla
  ${offer('art/ph-rigatoni-top.webp')}</main>
  <div class="dock"><button class="btn" data-onb>Order now<svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button><p class="note" style="margin:8px 0 0"><button class="link" data-signin>Sign in</button> · <a class="link" href="https://maps.google.com/?q=${encodeURIComponent(STOP.spot+', '+STOP.place)}" target="_blank" rel="noopener">Find our truck</a></p></div>`,
 onboard:()=>`<main class="ob" aria-roledescription="carousel">
- <section aria-label="1 of 3"><div class="art"><img class="main" src="art/ill-truck-flat.webp" alt="" width="520" height="259"><img class="bit" src="art/ill-tomato.webp" alt="" style="width:28%;left:-10%;top:-52%;transform:rotate(-10deg)"><img class="bit" src="art/ill-pizza.webp" alt="" style="width:28%;right:-8%;top:-52%;transform:rotate(12deg)"></div><h2>Skip the lunch queue</h2><p class="mute">Order on your phone and collect at the red truck on ${STOP.spot.split(',')[0]}. Nothing to download.</p></section>
+ <section aria-label="1 of 3"><div class="art"><img class="main" src="art/ill-truck-flat.webp" alt="" width="520" height="259"><img class="bit" src="art/ill-tomato.webp" alt="" style="width:28%;left:-10%;top:-52%;rotate:-10deg"><img class="bit" src="art/ill-pizza.webp" alt="" style="width:28%;right:-8%;top:-52%;rotate:12deg"></div><h2>Skip the lunch queue</h2><p class="mute">Order on your phone and collect at the red truck on ${STOP.spot.split(',')[0]}. Nothing to download.</p></section>
  <section aria-label="2 of 3"><div class="art" style="width:min(62%,240px)"><img class="main" src="art/ill-panini.webp" alt="" width="520" height="534"><img class="bit" src="art/ill-oil.webp" alt="" style="width:52%;right:-34%;bottom:-2%"></div><h2>Pay your way</h2><p class="mute">Apple Pay, card online, or the card terminal when you collect.</p></section>
  <section aria-label="3 of 3"><div class="art" style="width:min(70%,270px)"><img class="main" src="art/ill-spaghetti.webp" alt="" width="520" height="469"><img class="bit" src="art/ill-tomato.webp" alt="" style="width:34%;left:-16%;bottom:-6%"></div><h2>We tell you when it's ready</h2><p class="mute">Get a text, a WhatsApp or an email, then show your code at the truck. Team orders come with one labelled bag per person.</p></section></main>
  <div class="dock"><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div><div class="dockrow"><button class="btn ghost" data-skip>Skip</button><button class="btn" data-next>Next</button></div></div>`,
-thanks:()=>{const p=st.past[0];return `<main style="padding-top:10dvh;text-align:center"><img src="art/ill-truck-foods.webp" alt="" width="800" height="338" style="display:block;width:100%;margin:0 0 24px"><h2 style="font-size:34px;margin:0">Buon appetito</h2><p class="mute" style="margin:8px 0 0">Order ${esc(p.code)} collected. Lunch card: ${st.stamps} of 10 stamps.</p></main><div class="dock dockrow"><button class="btn ghost" data-rc="0">VAT receipt</button><button class="btn" data-go="home">Back to today</button></div>`},
+thanks:()=>{const p=st.past[0];return `<main style="padding-top:10dvh;text-align:center"><img class="truck" src="art/ill-truck-foods.webp" alt="" width="800" height="338" style="display:block;width:100%;margin:0 0 24px"><h2 style="font-size:34px;margin:0">Buon appetito</h2><p class="mute" style="margin:8px 0 0">Order ${esc(p.code)} collected. Lunch card: ${st.stamps} of 10 stamps.</p></main><div class="dock dockrow"><button class="btn ghost" data-rc="0">VAT receipt</button><button class="btn" data-go="home">Back to today</button></div>`},
 login:()=>{const a=st.auth,ph=a.tab!=='email',CHN={sms:'SMS',whatsapp:'WhatsApp',email:'email'};return `${top('',a.step==='enter'?(a.next==='checkout'?'checkout':'home'):'',a.step==='enter'?'close':'back')}<img class="authdeco" src="art/ill-tomato.webp" alt=""><main>
  ${a.step==='enter'?`<h2 style="margin-top:4px;padding-right:64px">${a.next==='checkout'?'Sign in to order':'Sign in or create an account'}</h2><p class="mute">One account for your orders, receipts and lunch card. No password.</p>
  <div class="tabs t3" role="group" aria-label="Get my code by">${[['phone','SMS'],['whatsapp','WhatsApp'],['email','Email']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${a.tab===k}">${l}</button>`).join('')}</div>
@@ -475,12 +476,40 @@ staff:()=>{const tabs=[['new','New',0],['prep','Preparing',1],['ready','Ready',2
 };
 
 function render(){const app=$('#app');app.innerHTML=S[st.screen]();app.classList.toggle('withtab',!!app.querySelector('nav.tab'));app.classList.toggle('wide',st.screen==='staff');const bgk=st.screen==='checkout'?(grand()?'':'bg-soft'):{}[st.screen];app.classList.toggle('bg',!!bgk);app.style.setProperty('--bgi',bgk?`url(${bgk}.png)`:'none');
- const m=app.querySelector('main');if(st.enter&&m)m.classList.add('enter');st.enter=false;st.dockIn=false;st.bump=false;
- const f=app.querySelector('.code input');if(f)f.focus();tick()}
+ const k=st.screen+(st.screen==='status'&&st.order?st.order.step:''),run=!CALM&&window.anime&&INTRO[st.screen]&&!seen.has(k);
+ const m=app.querySelector('main');if(st.enter&&m&&!run)m.classList.add('enter');st.enter=false;st.dockIn=false;st.bump=false;
+ const f=app.querySelector('.code input');if(f)f.focus();tick();if(run){seen.add(k);INTRO[st.screen]()}}
+
+/* entrance motion (Anime.js): once per screen per visit, off with reduced motion; thanks + ready replay */
+const CALM=matchMedia('(prefers-reduced-motion: reduce)').matches,seen=new Set(),EO='cubicBezier(.23,1,.32,1)',DRIVE='cubicBezier(.32,.72,0,1)';
+const rise=(t,d=60)=>({targets:t,opacity:[0,1],translateY:[14,0],delay:anime.stagger(d),complete:a=>a.animatables.forEach(x=>x.target.style.transform='')});
+const pop=t=>({targets:t,opacity:[0,1],translateY:['-50%','-50%'],rotate:[-22,-6],scale:[.8,1],duration:700});
+const INTRO={
+ splash(){anime.timeline({easing:EO,duration:520})
+  .add(rise('.wel .pill,.wel .logo,.wel .kick,.wel h1,.wel>p'))
+  .add({targets:'.wel .chips button',opacity:[0,1],scale:[.9,1],delay:anime.stagger(50)},'-=320')
+  .add({targets:'.wel .truck',opacity:[0,1],translateX:['-45%',0],duration:900,easing:DRIVE},'-=300')
+  .add(rise('.wel .offer'),'-=500').add(pop('.wel .offer>img'),'-=420')},
+ home(){anime.timeline({easing:EO,duration:480})
+  .add(rise('main .stop,main .banner,main .offer'))
+  .add(pop('main .offer>img'),'-=360')
+  .add(rise('main .dish',50),'-=300')},
+ onboard(){obAnim(0)},
+ group(){anime({targets:'main>img:first-child',opacity:[0,1],translateX:['-30%',0],duration:900,easing:DRIVE})},
+ status(){const r=st.order&&st.order.step===2;anime.timeline({easing:EO,duration:480})
+  .add({targets:'.ticket',opacity:[0,1],scale:[r?.92:.97,1],duration:r?620:480,easing:r?'spring(1,90,12,0)':EO})
+  .add({targets:'.where img',opacity:[0,1],translateX:['-40%',0],duration:800,easing:DRIVE},'-=200')},
+ thanks(){seen.delete('thanks');anime.timeline({easing:EO})
+  .add({targets:'main .truck',opacity:[0,1],translateX:['-60%',0],duration:1000,easing:DRIVE})
+  .add(rise('main h2,main p'),'-=500')}};
+function obAnim(i){if(CALM||!window.anime)return;const sec=document.querySelectorAll('.ob section')[i];if(!sec)return;
+ anime.timeline({easing:EO,duration:560}).add({targets:sec.querySelector('.main'),opacity:[0,1],scale:[.94,1]})
+  .add({targets:sec.querySelectorAll('.bit'),opacity:[0,1],translateY:[-24,0],delay:anime.stagger(90)},'-=380')
+  .add(rise(sec.querySelectorAll('h2,p')),'-=420')}
 function sendCode(){const a=st.auth;a.ch=a.tab==='email'?'email':a.tab==='whatsapp'?'whatsapp':'sms';a.code=String(100000+Math.random()*900000|0);a.sentAt=Date.now();a.step='code';clearTimeout(a.t);a.t=setTimeout(()=>{if(st.screen==='login'&&st.auth.step==='code')otpNotif()},1200)}
 function otpNotif(){const a=st.auth,n=$('#notif');n.innerHTML=`<button data-otp class="otp"><span class="nicon">${steamIco}</span><span><span class="nhd"><span>${{sms:'Messages',whatsapp:'WhatsApp',email:'Mail'}[a.ch]} · A Tavola</span><span>now</span></span>Your A Tavola code is <b>${a.code}</b>. It expires in 10 minutes.</span></button>`;n.classList.add('show');clearTimeout(nt);nt=setTimeout(()=>n.classList.remove('show'),9000)}
 function authDone(){const nx=st.auth.next||'home';toast(st.name?'Welcome, '+st.name:'Signed in');st.auth={tab:'phone',val:'',step:'enter',next:'home'};go(nx)}
-let obi=0;function obDots(){document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===obi));const b=$('[data-next]');if(b)b.textContent=obi===2?'Create my account':'Next'}
+let obi=0,oba=0;function obDots(){if(obi!==oba){oba=obi;obAnim(obi)}document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===obi));const b=$('[data-next]');if(b)b.textContent=obi===2?'Create my account':'Next'}
 let obt;document.addEventListener('scroll',e=>{const ob=e.target;if(!ob.classList||!ob.classList.contains('ob'))return;clearTimeout(obt);obt=setTimeout(()=>{obi=Math.round(ob.scrollLeft/ob.clientWidth);obDots()},120)},true);
 function tick(){const rs=$('#rs');if(rs&&!rs.dataset.done){const left=30-((Date.now()-st.auth.sentAt)/1000|0);if(left>0)rs.textContent='Resend code in 0:'+String(left).padStart(2,'0');else{rs.dataset.done=1;rs.innerHTML='<button class="link" data-resend>Resend code</button>'}}
  const n=Date.now();document.querySelectorAll('.tm').forEach(el=>{const s=Math.max(0,(n-+el.dataset.since)/1000|0),k=+el.dataset.k,m=s/60,lv=m>=TH[k][1]?'red':m>=TH[k][0]?'amber':'';
