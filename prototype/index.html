@@ -61,7 +61,7 @@ p{margin:0 0 8px}
 .stop .in{position:relative}.stop .in h2{padding-right:64px}
 .deco{display:block;pointer-events:none;user-select:none}
 .stop .deco{position:absolute;right:12px;top:-28px;width:64px;transform:rotate(18deg)}
-.app.bg{background:var(--bg) var(--bgi) center top/auto 108% no-repeat;min-height:100dvh}
+.app.bg{background:var(--bg) var(--bgi) center top/auto 100% no-repeat;min-height:100dvh}
 .app.bg .top{background:transparent}
 .lead{font-size:22px;font-weight:500;margin:20px 0 4px}
 .ob{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0;height:100dvh;overscroll-behavior-x:contain}
@@ -401,7 +401,7 @@ nav.tab button[aria-current=page]{color:var(--act)}
 .vopt .in{position:relative;display:flex;align-items:center;gap:12px}
 .vopt .in b{flex:1;font-weight:600}
 .vopt .pct{font-weight:600;min-width:44px;text-align:right}
-.wheelw{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:28px auto 0}
+.wheelw{position:relative;width:min(300px,80vw);aspect-ratio:1;margin:8px auto 0}
 .wheel{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 8px var(--ink),0 18px 40px -18px rgba(42,23,18,.8);overflow:hidden}
 .wheel svg{width:100%;height:100%;display:block}
 .wheel text{font:600 11px Outfit,sans-serif;fill:#fff}
@@ -418,19 +418,6 @@ nav.tab button[aria-current=page]{color:var(--act)}
 .wgrid b{display:block;font-size:26px;font-weight:600;line-height:1.1}.wgrid span{font-size:13px;opacity:.9}
 .wgrid .wide{grid-column:1/-1}.wgrid .wide b{font-size:20px}
 @media (prefers-reduced-motion:reduce){.bars i{animation:none}.vopt .fill,.seg3 .knob,.sprog i{transition:none}}
-/* brand art */
-.band{height:76px;border-radius:20px;background:url(art/petals.webp) center/104px repeat,var(--brand);display:grid;place-items:center;margin:0 0 16px;overflow:hidden}
-.band span{background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;padding:8px 16px;border-radius:999px;box-shadow:0 8px 18px -10px rgba(42,23,18,.6)}
-.rbag p{max-width:21ch}
-.rill{position:absolute;right:-18px;bottom:-14px;width:44%;max-width:180px;pointer-events:none}
-.whero{position:relative;border-radius:20px;background:var(--soft);padding:16px 16px 16px;overflow:hidden;min-height:112px}
-.whero p{max-width:52%;margin:0;position:relative}.whero b{display:block;font-size:18px;line-height:1.25;margin-bottom:4px}
-.whero img{position:absolute;right:-10px;bottom:6px;width:52%}
-.ringw{position:relative}
-.ringw .sp{position:absolute;top:32px;width:54px;pointer-events:none}
-.ringw .sp.l{left:4px;transform:rotate(-14deg)}.ringw .sp.r{right:4px;transform:scaleX(-1) rotate(-14deg)}
-.wtruck{display:block;width:62%;margin:16px auto 0;filter:drop-shadow(0 10px 14px rgba(60,12,4,.45))}
-.busyc{position:relative;overflow:hidden}
 /* staff */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin:8px 0 4px}
 .kpis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
@@ -1015,7 +1002,7 @@ pass:()=>`${top('Lunch pass','rewards')}<main><div class="passc"><img class="pat
  <h3>How it works</h3>${[['Pick a plan','10 or 20 lunches each month'],['Order as usual','No payment step at checkout'],['Pause or stop','Any month, from your profile']].map(([a,b],i)=>`<div class="how"><span class="n">${i+1}</span><span><b>${a}</b><br><span class="small mute">${b}</span></span></div>`).join('')}
  <p class="note">Prototype · prices are set by the owner before launch</p></main><div class="dock"><button class="btn${st.passWait?' basil':''}" data-passw>${st.passWait?ic.check+"You're on the list":'Tell me when it launches'}</button></div>`,
 combo:()=>{const c=st.cb,[lab,opts]=CSTEP[c.step],sel=c.sel.map(id=>id&&M(id)),full=sel.every(Boolean),tot=sel.reduce((a,d)=>a+(d?d.price:0),0);
- return `${top('Lunch combo',c.back||'home')}<main><div class="band"><span>Dish · Drink · Dessert</span></div>
+ return `${top('Lunch combo',c.back||'home')}<main><p class="mute" style="margin-top:0">A dish, a drink and a dessert, picked in three taps.</p>
  <div class="csteps" role="list">${CSTEP.map(([l],i)=>`<button role="listitem" data-cstep="${i}" ${i===c.step?'aria-current="step"':''} class="${c.sel[i]?'done':''}"><i></i>${i+1}. ${l}</button>`).join('')}</div>
  <h3 style="margin-top:0">Choose your ${lab.toLowerCase()}</h3><div class="copts" id="copts">${opts().map(d=>`<button class="copt" data-copt="${d.id}" aria-pressed="${c.sel[c.step]===d.id}"><span class="tick">${ic.check}</span><span class="pic2">${draw(d)}</span><b>${esc(d.name)}</b><span class="num">${eur(d.price)}</span></button>`).join('')||'<p class="mute">Nothing available today</p>'}</div>
  <h3>Your combo</h3><div class="cslots">${sel.map((d,i)=>`${i?'<span class="cplus">+</span>':''}<span class="cslot${d?' on':''}" id="cs${i}" title="${d?esc(d.name):CSTEP[i][0]}">${d?draw(d):''}</span>`).join('')}</div>
@@ -1024,26 +1011,26 @@ combo:()=>{const c=st.cb,[lab,opts]=CSTEP[c.step],sel=c.sel.map(id=>id&&M(id)),f
  <div class="dock"><button class="btn" data-cadd ${full?'':'disabled'}>${full?'Add combo to bag':'Choose your '+CSTEP[c.sel.findIndex(x=>!x)][0].toLowerCase()}</button></div>`},
 week:()=>{const w=st.wk,days=nextDays(),picked=days.filter(d=>w.d[dkey(d)]),tot=picked.reduce((a,d)=>a+M(w.d[dkey(d)].id).price,0);
  if(w.sent)return `${top('','home','close')}<main class="rate" style="padding-top:4dvh">${okc}<h2>Week planned</h2><p class="mute">${picked.length} lunch${picked.length>1?'es':''} waiting for you</p><div class="card" style="text-align:left">${picked.map(d=>{const p=w.d[dkey(d)];return `<div class="wrow"><span><b>${d.toLocaleDateString('en-GB',{weekday:'long'})}</b><br><span class="small mute">${esc(M(p.id).name)}</span></span><span class="num">${p.time}</span></div>`}).join('')}</div><p class="note">Prototype · planned orders are not sent yet</p></main><div class="dock dockrow"><button class="btn ghost" data-wedit>Edit plan</button><button class="btn" data-go="home">Back to today</button></div>`;
- return `${top('Plan your week','home')}<main><div class="whero"><p><b>Your week of lunches</b><span class="small mute">Pick the days, we have it ready at your time</span></p><img src="art/ill-truck.webp" alt="" width="520" height="301"></div>
+ return `${top('Plan your week','home')}<main><p class="mute" style="margin-top:0">Pick lunch for the days you want. It is ready at your time, no ordering each morning.</p>
  ${days.map(d=>{const k=dkey(d),p=w.d[k],o=w.open===k,dd=p&&M(p.id);return `<div class="wday${p?' set':''}${o?' open':''}"><button class="whead" data-wopen="${k}" aria-expanded="${o}"><span class="wdate"><small>${d.toLocaleDateString('en-GB',{weekday:'short'})}</small><b class="num">${d.getDate()}</b></span>${dd?`<span class="wthumb">${draw(dd)}</span>`:''}<span class="wtx">${dd?`<b>${esc(dd.name)}</b><span class="small mute">Pickup ${p.time}</span>`:'<b>Add lunch</b><span class="small mute">No lunch planned</span>'}</span>${chev}</button>
  ${o?`<div class="wbody"><div class="wdish">${MAINS().map(m=>`<button data-wdish="${m.id}" aria-pressed="${!!p&&p.id===m.id}"><span class="wthumb">${draw(m)}</span>${esc(m.name)}</button>`).join('')}</div><div class="bub">${['11:45','12:15','12:45','13:15'].map(x=>`<button data-wtime="${x}" aria-pressed="${(p?p.time:'12:15')===x}" ${p?'':'disabled'}>${x}</button>`).join('')}</div>${p?`<button class="link" data-wclear style="margin-top:8px">Remove this day</button>`:''}</div>`:''}</div>`}).join('')}
  <p class="note">Prototype · sample menu for each day</p></main>
  <div class="dock"><button class="btn" data-wsend ${picked.length?'':'disabled'}>${picked.length?`Plan ${picked.length} lunch${picked.length>1?'es':''} ·&nbsp;<span class="num" id="wtot">${eur(tot)}</span>`:'Pick at least one day'}</button></div>`},
 rescue:()=>{const r=st.rb,left=r.left;
  if(r.code)return `${top('','home','close')}<main class="rate" style="padding-top:4dvh">${okc}<h2>Bag reserved</h2><p class="mute">Show this code at the truck</p><p class="rcode num">${r.code}</p><div class="rfacts" style="text-align:left"><div><b>Pickup</b><span class="ph" style="margin:0">[time to set]</span></div><div><b>Price</b><span class="ph" style="margin:0">[price to set]</span></div></div><p class="note">Prototype · reservations are not sent yet</p></main><div class="dock dockrow"><button class="btn ghost" data-rbx>Cancel</button><button class="btn" data-go="home">Done</button></div>`;
- return `${top('Rescue bag','home')}<main><div class="rbag"><span class="pill2">${left?left+' left today':'Sold out today'}</span><h2>Rescue bag</h2><p>A surprise mix of today's dishes that didn't sell. Less waste, cheaper lunch.</p><img class="rill" src="art/ill-tomato.webp" alt="" width="520" height="393"><div class="bags" aria-label="${left} of 3 bags left">${[0,1,2].map(i=>`<span style="display:contents">${bagSvg.replace('<svg','<svg class="'+(i<left?'':'gone')+'"')}</span>`).join('')}</div></div>
+ return `${top('Rescue bag','home')}<main><div class="rbag"><span class="pill2">${left?left+' left today':'Sold out today'}</span><h2>Rescue bag</h2><p>A surprise mix of today's dishes that didn't sell. Less waste, cheaper lunch.</p><div class="bags" aria-label="${left} of 3 bags left">${[0,1,2].map(i=>`<span style="display:contents">${bagSvg.replace('<svg','<svg class="'+(i<left?'':'gone')+'"')}</span>`).join('')}</div></div>
  <div class="rfacts"><div><b>Pickup</b><span class="ph" style="margin:0">[time to set]</span></div><div><b>Price</b><span class="ph" style="margin:0">[price to set]</span></div></div>
  <h3>How it works</h3>${[['Reserve a bag','Only a few each day, after lunch'],['Pick it up','Show your code at the truck'],['Enjoy the surprise','What is inside changes every day']].map(([a,b],i)=>`<div class="how"><span class="n">${i+1}</span><span><b>${a}</b><br><span class="small mute">${b}</span></span></div>`).join('')}
  <p class="note">Allergies? Contents change daily, so ask the team before eating.</p></main>
  <div class="dock"><button class="btn${left?' basil':''}" data-rbgo ${left?'':'disabled'}>${left?'Reserve a bag':'Back tomorrow'}</button></div>`},
 challenge:()=>{const t=tried(),n=Math.min(CGOAL,t.length);
- return `${top(monthName()+' challenge','rewards')}<main><div class="ringw"><img class="sp l" src="deco-sprig-green.png" alt=""><img class="sp r" src="deco-sprig-red.png" alt=""><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true">${[0,1,2,3,4].map(i=>`<circle class="seg${i<n?' on':''}" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="16 84" stroke-dashoffset="${-i*20-2}"/>`).join('')}</svg><div class="mid"><b class="num">${n}</b><span class="mute">of ${CGOAL} dishes</span></div></div></div>
+ return `${top(monthName()+' challenge','rewards')}<main><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true">${[0,1,2,3,4].map(i=>`<circle class="seg${i<n?' on':''}" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="16 84" stroke-dashoffset="${-i*20-2}"/>`).join('')}</svg><div class="mid"><b class="num">${n}</b><span class="mute">of ${CGOAL} dishes</span></div></div>
  <h2 style="text-align:center;margin-top:12px">${n>=CGOAL?'Challenge complete':`Try ${CGOAL-n} more dish${CGOAL-n>1?'es':''}`}</h2><p class="mute" style="text-align:center;margin-top:0">${daysLeft()} days left in ${monthName()}</p>
  <h3>Milestones</h3>${[[3,'Halfway there','[reward to set]'],[5,'Menu explorer badge','[reward to set]']].map(([k,a,b])=>`<div class="mile"><span class="medal${n>=k?' on':''}">${starSvg}</span><span style="flex:1"><b>${k} dishes · ${a}</b><br><span class="ph small">${b}</span></span>${n>=k?ic.check:''}</div>`).join('')}
  <h3>Dishes to try</h3>${MAINS().map(d=>{const ok=t.includes(d.id);return `<div class="mile"><span class="wthumb">${draw(d)}</span><span style="flex:1"><b>${esc(d.name)}</b><br><span class="small mute">${ok?'Tried':eur(d.price)}</span></span>${ok?`<span style="color:var(--basil)">${ic.check}</span>`:`<button class="fadd" data-dish="${d.id}">Try it</button>`}</div>`}).join('')}
  <p class="note">Prototype · counts the different dishes in your orders</p></main>${tabbar('rewards')}`},
 vote:()=>{const c=voteCounts(),tot=c.reduce((a,b)=>a+b,0),v=st.vote;
- return `${top("Next week's special",'home')}<main><div class="band"><span>Your vote picks the menu</span></div><p class="mute" style="margin-top:0">${v==null?'Pick the dish you want on the menu next week. One vote each.':'Thanks for voting. Results so far:'}</p>
+ return `${top("Next week's special",'home')}<main><p class="mute" style="margin-top:0">${v==null?'Pick the dish you want on the menu next week. One vote each.':'Thanks for voting. Results so far:'}</p>
  ${VOTE.map((id,i)=>{const d=M(id),p=c[i]/tot;return `<button class="vopt" data-vote="${i}" aria-pressed="${v===i}" style="--p:${v==null?0:p}"><span class="fill"></span><span class="in"><span class="wthumb">${draw(d)}</span><b>${esc(d.name)}</b><span class="pct num" data-vp="${i}">${v==null?'':Math.round(p*100)+'%'}</span></span></button>`}).join('')}
  <p class="small mute" style="margin-top:12px">${v==null?'Voting closes Friday':`<span class="num">${tot}</span> votes · closes Friday`}</p>
  <p class="note">Prototype · sample dishes and votes, the owner picks the real options</p></main>
@@ -1055,7 +1042,7 @@ spin:()=>{const n=spinsLeft(),pr=st.prize,demo=!n;
  <p class="note">Prototype · sample prizes, the owner sets the real ones</p></main>${tabbar('rewards')}`},
 wrapped:()=>{const y=yearStats(),yr=new Date().getFullYear();
  return `${top('','rewards','close')}<main><div class="wrapc" id="wrapc"><img class="glogo" src="logo-wordmark.png" alt="A Tavola" style="height:22px"><div class="yr num">${yr}</div><p style="margin:0;opacity:.95">Your year at A Tavola</p>
- <div class="wgrid"><div><b class="num" data-cnt="${y.n}">${y.n}</b><span>lunches</span></div><div><b class="num" data-eur="${y.spent}">${eur(y.spent)}</b><span>on good food</span></div><div class="wide"><b>${esc(y.fav)}</b><span>your favourite dish</span></div><div><b class="num">${esc(y.time)}</b><span>your usual time</span></div><div><b class="num" data-cnt="${y.pts}">${y.pts}</b><span>points</span></div></div><img class="wtruck" src="art/ill-truck-flat.webp" alt="" width="520" height="259"></div>
+ <div class="wgrid"><div><b class="num" data-cnt="${y.n}">${y.n}</b><span>lunches</span></div><div><b class="num" data-eur="${y.spent}">${eur(y.spent)}</b><span>on good food</span></div><div class="wide"><b>${esc(y.fav)}</b><span>your favourite dish</span></div><div><b class="num">${esc(y.time)}</b><span>your usual time</span></div><div><b class="num" data-cnt="${y.pts}">${y.pts}</b><span>points</span></div></div></div>
  <p class="note">Made from the orders saved in this app</p></main>
  <div class="dock dockrow"><button class="btn ghost" data-go="rewards">Close</button><button class="btn" data-wshare>Share</button></div>`},
 cards:()=>`${top('Loyalty cards','rewards')}<main><div class="cards3">${loyaltyCard(1,7)}${loyaltyCard(2,10)}${loyaltyCard(3,8)}</div></main>`,
@@ -1092,7 +1079,7 @@ owner:()=>{const top=`<div class="top"><button class="ib" data-go="staff" aria-l
  <p class="note">${SB.url?'Saved online. Customers see changes on their next refresh.':'Database not connected yet: changes are saved on this device only.'}</p></main>`}
 };
 
-function render(){const app=$('#app');app.innerHTML=S[st.screen]()+(st.order&&!NOPILL.includes(st.screen)?livePill(st.order):'');app.classList.toggle('haslive',!!app.querySelector('.livew'));app.classList.toggle('withtab',!!app.querySelector('nav.tab'));app.classList.toggle('wide',['staff','owner','cards'].includes(st.screen));const bgk=st.screen==='checkout'?(grand()?'':'bg-soft'):({thanks:'bg-thanks',spin:'bg-soft'}[st.screen]||(app.querySelector('.okc')?'bg-thanks':''));app.classList.toggle('bg',!!bgk);app.style.setProperty('--bgi',bgk?`url(${bgk}.png)`:'none');
+function render(){const app=$('#app');app.innerHTML=S[st.screen]()+(st.order&&!NOPILL.includes(st.screen)?livePill(st.order):'');app.classList.toggle('haslive',!!app.querySelector('.livew'));app.classList.toggle('withtab',!!app.querySelector('nav.tab'));app.classList.toggle('wide',['staff','owner','cards'].includes(st.screen));const bgk=st.screen==='checkout'?(grand()?'':'bg-soft'):{}[st.screen];app.classList.toggle('bg',!!bgk);app.style.setProperty('--bgi',bgk?`url(${bgk}.png)`:'none');
  const k=st.screen+(st.screen==='status'&&st.order?st.order.step:''),run=!CALM&&window.anime&&INTRO[st.screen]&&!seen.has(k);
  const m=app.querySelector('main');if(st.enter&&m&&!run)m.classList.add('enter');st.enter=false;st.dockIn=false;st.bump=false;
  const f=app.querySelector('.code input');if(f)f.focus();tick();if(run){seen.add(k);INTRO[st.screen]()}livePop()}
