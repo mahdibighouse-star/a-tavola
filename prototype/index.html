@@ -519,7 +519,7 @@ const dk=(src,st,cls='')=>`<img class="dc ${cls}" src="${src}" alt="" style="${s
 const tom=st=>`<svg class="dc" viewBox="0 0 24 24" style="${st}" aria-hidden="true">${LI.tomato.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
 const blob=(st,c)=>`<span class="dc" style="${st};background:${c}"></span>`;
 const stampsHtml=(n,lc)=>`<div class="stamps" role="img" aria-label="${n} of 10 lunches">${LSEQ.map((k,i)=>i<n?`<span class="st f">${LI[k]}</span>`:`<span class="st e">${lc===3?'':'+1'}</span>`).join('')}</div>`;
-const memberId=()=>'AT-'+String([...(st.user||'guest')].reduce((a,c)=>(a*31+c.charCodeAt(0))%9000,7)+1000);
+const memberId=()=>'AT-'+String([...String(st.user||"guest")].reduce((a,c)=>(a*31+c.charCodeAt(0))%9000,7)+1000);
 const shortName=()=>{const n=(st.name||'Guest').trim().split(/\s+/);return esc(n[0]+(n[1]?' '+n[1][0]+'.':''))};
 function loyaltyCard(kind,n){
  if(kind===1)return `<div class="lc lc1">
@@ -613,7 +613,7 @@ group:()=>{const g=st.group;if(!g)return S.home();const tot=grand(),list=ls=>ls.
  <p class="note"><button class="link" data-endg>Cancel group order</button></p></main>
  <div class="dock"><button class="btn" data-go="checkout" ${tot?'':'disabled'}>Review and pay · <span class="num">${eur(tot)}</span></button></div>`},
 rewards:()=>{const n=nextRw(),pct=n?Math.min(100,st.points/n.p*100):100;
- return `${top('Rewards')}<main><div style="max-width:420px;margin:0 auto 8px">${loyaltyCard(st.stamps>=10?2:st.vip?3:1,st.stamps)}</div>${st.stamps>=10?'<button class="btn" data-stampuse style="max-width:420px;margin:0 auto;display:flex">Staff: free lunch handed over</button>':''}<button class="lnk" data-go="cards"><span><b>See all card designs</b><br><span class="small mute">Lunch club, reward unlocked, VIP</span></span></button>
+ return `${top('Rewards')}<main><div style="max-width:420px;margin:0 auto 8px">${loyaltyCard(st.stamps>=10?2:(st.vip||st.past.length>=30)?3:1,st.stamps)}</div>${st.stamps>=10?'<button class="btn" data-stampuse style="max-width:420px;margin:0 auto;display:flex">Staff: free lunch handed over</button>':''}<button class="lnk" data-go="cards"><span><b>See all card designs</b><br><span class="small mute">Lunch club, reward unlocked, VIP</span></span></button>
  <div class="pts"><span class="small">Your points</span><b class="big num">${st.points}</b><div class="bar"><i style="width:${pct}%"></i></div><p class="small" style="margin:8px 0 0">${ptsLine()}</p></div>
  <h3>Rewards</h3>${REWARDS.map(r=>{const d=M(r.id);return `<div class="rw"><span class="pic">${draw(r.img?{...d,img:r.img}:d)}</span><span><b>Free ${d.name}</b><br><span class="small mute num">${r.p} points</span></span><button data-redeem="${r.p}" ${st.points<r.p?'disabled':''}>Redeem</button></div>`}).join('')}
  <h3>More ways to save</h3><button class="lnk" data-go="promos"><span><b>Your promos</b><br><span class="small mute">${offers().length} available</span></span></button><button class="lnk" data-go="refer"><span><b>Invite a colleague</b><br><span class="small mute">They get ${PROMO.pct}% off, you get ${REF_PTS} points</span></span></button>
