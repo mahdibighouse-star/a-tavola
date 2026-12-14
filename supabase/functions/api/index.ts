@@ -19,6 +19,14 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 // Same defaults as the app, used until the owner saves a menu.
 const DEFAULT = {
   menu: [
+    { id: "b1", cat: "Breakfast", name: "Cornetto alla crema", price: 2.8 },
+    { id: "b2", cat: "Breakfast", name: "Maritozzo con panna", price: 3.5 },
+    { id: "b5", cat: "Breakfast", name: "Sfogliatella", price: 3.5 },
+    { id: "b6", cat: "Breakfast", name: "Bombolone", price: 2.8 },
+    { id: "b8", cat: "Breakfast", name: "Pastry box", price: 8.5 },
+    { id: "b3", cat: "Breakfast", name: "Cappuccino", price: 3.2 },
+    { id: "b7", cat: "Breakfast", name: "Caffè latte", price: 3.4 },
+    { id: "b4", cat: "Breakfast", name: "Spremuta d'arancia", price: 4 },
     { id: "p1", cat: "Pasta", name: "Rigatoni all'amatriciana", price: 12.5 },
     { id: "p2", cat: "Pasta", name: "Trofie al pesto", price: 11.5 },
     { id: "p3", cat: "Pasta", name: "Lasagna al forno", price: 13, out: 1 },
@@ -26,7 +34,7 @@ const DEFAULT = {
     { id: "n2", cat: "Panini", name: "Piadina caprese", price: 9.5 },
     { id: "s1", cat: "Salads", name: "Panzanella", price: 9.8 },
     { id: "d1", cat: "Drinks", name: "Limonata", price: 3.5 },
-    { id: "d2", cat: "Drinks", name: "Espresso", price: 2.2 },
+    { id: "d2", cat: "Breakfast", name: "Espresso", price: 2.2 },
     { id: "x1", cat: "Desserts", name: "Tiramisù", price: 4.5 },
     { id: "x2", cat: "Desserts", name: "Cannolo siciliano", price: 3.8 },
   ],
@@ -41,11 +49,13 @@ const SLOTS = Array.from({ length: 8 }, (_, i) => {
   return String(m / 60 | 0).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
 });
 
+const hm = (m: number) => String(m / 60 | 0).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const BSLOTS = Array.from({ length: 12 }, (_, i) => hm(7 * 60 + 30 + i * 15)); // sample breakfast pickup 07:30–10:15
 const lux = () => {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Luxembourg", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit",
+    timeZone: "Europe/Luxembourg", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).formatToParts(new Date()).map((x) => [x.type, x.value]));
-  return { day: `${p.year}-${p.month}-${p.day}`, weekday: !["Sat", "Sun"].includes(p.weekday) };
+  return { day: `${p.year}-${p.month}-${p.day}`, weekday: !["Sat", "Sun"].includes(p.weekday), min: +p.hour * 60 + +p.minute };
 };
 const isoWeek = () => {
   const d = new Date(lux().day + "T12:00:00Z"), t = new Date(d);
@@ -99,21 +109,26 @@ const pub = (o: Record<string, any>) => ({
   notify: o.notify, status_at: o.status_at, created_at: o.created_at,
 });
 
+async function coffeeCounts() {
+  const n = async (when: string) => (await db.from("requests").select("id", { count: "exact", head: true }).eq("kind", "coffee").eq("payload->>when", when)).count ?? 0;
+  return { lunch: await n("lunch"), afternoon: await n("afternoon") };
+}
+
 async function place(b: Record<string, any>) {
   const c = await content(), me = await customer(b.device, str(b.name, 40));
   const name = str(b.name, 40) || me.name || "Guest";
   const slot = String(b.slot ?? "");
-  if (!SLOTS.includes(slot)) return json({ error: "Choose a pickup time" }, 400);
   const pay = ["apple", "google", "card", "terminal"].includes(String(b.pay)) ? String(b.pay) : "";
   if (!pay) return json({ error: "Choose how to pay" }, 400);
   if (!Array.isArray(b.items) || !b.items.length || b.items.length > 40) return json({ error: "Your bag is empty" }, 400);
 
   const lines = [];
-  let cost = 0; // points spent on free rewards
+  let bf = 0, lunch = 0, cost = 0; // points spent on free rewards
   for (const it of b.items as Record<string, any>[]) {
     const d = c.menu.find((m: Record<string, any>) => m.id === it.id);
     if (!d || d.hide) return json({ error: "A dish in your bag is no longer on the menu" }, 409);
     if (d.id in c.out ? c.out[d.id] : d.out) return json({ error: `${d.name} just sold out` }, 409);
+    if (d.cat === "Breakfast") bf++; else lunch++;
     if (it.free) {
       const rw = c.rewards.find((r) => r.id === d.id);
       if (!rw) return json({ error: `${d.name} is not a reward` }, 400);
@@ -127,6 +142,11 @@ async function place(b: Record<string, any>) {
     const large = it.large && d.cat === "Pasta" ? 1 : 0;
     const unit = +d.price + (large ? LARGE : 0) + x.reduce((a, k) => a + EXTRAS[k], 0);
     lines.push({ id: d.id, name: d.name, q, x, large, unit: r2(unit), note: str(it.note, 80), who: str(it.who, 30) });
+  }
+  if (bf && lunch) return json({ error: "Breakfast and lunch are separate orders" }, 400);
+  const [h, m] = slot.split(":").map(Number);
+  if (bf ? !BSLOTS.includes(slot) || h * 60 + m < lux().min + 10 : !SLOTS.includes(slot)) {
+    return json({ error: bf ? "Breakfast pickup is 07:30–10:15. Choose a later time." : "Choose a pickup time" }, 400);
   }
   if (cost > me.points) return json({ error: "Not enough points for this reward" }, 400);
   const subtotal = r2(lines.reduce((a, l) => a + l.unit * l.q, 0));
@@ -201,9 +221,18 @@ Deno.serve(async (req) => {
         return json({ counts });
       }
 
-      case "request": { // office lunch, pass waitlist, gift, rescue bag, rating, week plan
+      case "coffee": return json({ counts: await coffeeCounts() });
+
+      case "request": { // office lunch, pass waitlist, gift, rescue bag, rating, week plan, coffee vote
         const me = await customer(b.device);
         const kind = String(b.kind);
+        if (kind === "coffee") { // one vote per device: when they want coffee outside breakfast
+          const when = String(b.payload?.when);
+          if (!["lunch", "afternoon"].includes(when)) return json({ error: "Pick lunch or afternoon" }, 400);
+          await db.from("requests").delete().eq("kind", "coffee").eq("device_hash", me.device_hash);
+          const { error } = await db.from("requests").insert({ kind, device_hash: me.device_hash, payload: { when } });
+          return error ? json({ error: "Could not send" }, 500) : json({ ok: true, counts: await coffeeCounts() });
+        }
         if (!["office", "pass", "gift", "rescue", "rating", "week"].includes(kind)) return json({ error: "Unknown request" }, 400);
         if (!b.payload || typeof b.payload !== "object" || JSON.stringify(b.payload).length > 4000) return json({ error: "Too big" }, 400);
         const { error } = await db.from("requests").insert({ kind, device_hash: me.device_hash, payload: b.payload });

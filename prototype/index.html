@@ -356,6 +356,7 @@ nav.tab button[aria-current=page]{color:var(--act)}
 .ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring .mid b{font-size:44px;font-weight:600;line-height:1}
 .mile{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.chal .chev{width:20px;height:20px;flex:none;color:var(--mute)}
 .medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--mute);flex:none}
 .medal svg{width:22px;height:22px;fill:currentColor}
 .medal.on{background:#F2A93B;color:#fff}
@@ -662,18 +663,26 @@ const ic={rewards:sv('<rect x="3" y="9" width="18" height="12" rx="2"/><path d="
 
 /* sample data */
 const STOP={place:'Kirchberg business park',spot:'Plaza B, next to the fountain',open:'11:45',close:'14:00'};
-const CATS=['Pasta','Panini','Salads','Drinks','Desserts'];
+const CATS=['Breakfast','Pasta','Panini','Salads','Drinks','Desserts'];
 const MENU=[
+ {id:'b1',img:'art/ph-cornetto.webp',cat:'Breakfast',shape:'cannolo',name:'Cornetto alla crema',desc:'Butter croissant, vanilla custard',price:2.8,c:['#e0a24e','#fbe7b0','#f2c66d'],al:['Gluten','Milk','Egg'],veg:1,quick:1},
+ {id:'b2',img:'art/ph-maritozzo.webp',cat:'Breakfast',shape:'panino',name:'Maritozzo con panna',desc:'Soft sweet bun, whipped cream',price:3.5,c:['#fbf6ee','#fffdf8','#e0a24e'],al:['Gluten','Milk','Egg'],veg:1,quick:1},
+ {id:'b5',img:'art/ph-sfogliatella.webp',cat:'Breakfast',shape:'cannolo',name:'Sfogliatella',desc:'Crisp layered pastry, ricotta, orange',price:3.5,c:['#e0a24e','#fbe7b0','#f2c66d'],al:['Gluten','Milk','Egg'],veg:1,quick:1},
+ {id:'b6',img:'art/ph-bombolone.webp',cat:'Breakfast',shape:'panino',name:'Bombolone',desc:'Sugared doughnut, vanilla custard',price:2.8,c:['#e0a24e','#fbe7b0','#f2c66d'],al:['Gluten','Milk','Egg'],veg:1,quick:1},
+ {id:'b8',img:'art/ph-pastry-box.webp',cat:'Breakfast',shape:'panino',name:'Pastry box',desc:'Sfogliatella, cannolo and bombolone to share',price:8.5,c:['#e0a24e','#fbe7b0','#f2c66d'],al:['Gluten','Milk','Egg','Nuts'],veg:1,quick:1},
+ {id:'b3',img:'art/ph-cappuccino.webp',cat:'Breakfast',shape:'cup',name:'Cappuccino',desc:'Espresso, steamed milk, foam',price:3.2,c:['#c79a6a','#fffaf0'],al:['Milk'],quick:1},
+ {id:'b7',img:'art/ph-cappuccino.webp',cat:'Breakfast',shape:'cup',name:'Caffè latte',desc:'Espresso, lots of hot milk',price:3.4,c:['#d9b48a','#fffaf0'],al:['Milk'],quick:1},
+ {id:'b4',img:'art/ph-spremuta.webp',cat:'Breakfast',shape:'glass',name:'Spremuta d\'arancia',desc:'Fresh-squeezed orange juice. 25 cl',price:4,c:['#f39a2b','#ffc46b'],al:[],quick:1},
  {id:'p1',img:'art/ph-rigatoni.webp',cat:'Pasta',shape:'pasta',name:'Rigatoni all\'amatriciana',desc:'Tomato, guanciale, pecorino romano',price:12.5,c:['#f1c27d','#d9452b','#f6efe3'],al:['Gluten','Milk'],size:1},
- {id:'p2',cat:'Pasta',shape:'pasta',name:'Trofie al pesto',desc:'Basil pesto, green beans, potato, parmigiano',price:11.5,c:['#f3d79a','#5d9c3c','#f6efe3'],al:['Gluten','Milk','Nuts'],veg:1,size:1},
- {id:'p3',cat:'Pasta',shape:'lasagna',name:'Lasagna al forno',desc:'Slow ragù, béchamel, parmigiano',price:13,c:['#f0b45c','#c9452b','#fff3dc'],al:['Gluten','Milk','Egg'],out:1,size:1},
+ {id:'p2',img:'art/ph-trofie.webp',cat:'Pasta',shape:'pasta',name:'Trofie al pesto',desc:'Basil pesto, green beans, potato, parmigiano',price:11.5,c:['#f3d79a','#5d9c3c','#f6efe3'],al:['Gluten','Milk','Nuts'],veg:1,size:1},
+ {id:'p3',img:'art/ph-lasagna.webp',cat:'Pasta',shape:'lasagna',name:'Lasagna al forno',desc:'Slow ragù, béchamel, parmigiano',price:13,c:['#f0b45c','#c9452b','#fff3dc'],al:['Gluten','Milk','Egg'],out:1,size:1},
  {id:'n1',img:'art/ph-panino.webp',cat:'Panini',shape:'panino',name:'Focaccia mortadella',desc:'Mortadella, stracciatella, crushed pistachio',price:10.5,c:['#f2a7a0','#fbf6ee','#9cb85a'],al:['Gluten','Milk','Nuts']},
- {id:'n2',cat:'Panini',shape:'panino',name:'Piadina caprese',desc:'Mozzarella, tomato, basil, olive oil',price:9.5,c:['#fbf6ee','#e2452b','#4f9a3c'],al:['Gluten','Milk'],veg:1},
- {id:'s1',cat:'Salads',shape:'salad',name:'Panzanella',desc:'Tomatoes, bread, cucumber, red onion, basil',price:9.8,c:['#e2452b','#88b54f','#e9c98f'],al:['Gluten'],veg:1},
- {id:'d1',cat:'Drinks',shape:'glass',name:'Limonata',desc:'Sicilian lemon, sparkling. 33 cl',price:3.5,c:['#fbe27a','#fff8d0'],al:[],quick:1},
- {id:'d2',cat:'Drinks',shape:'cup',name:'Espresso',desc:'Double shot, roasted in Luxembourg',price:2.2,c:['#5a3424','#c79a6a'],al:[],quick:1},
- {id:'x1',cat:'Desserts',shape:'tiramisu',name:'Tiramisù',desc:'Mascarpone, savoiardi, espresso, cocoa',price:4.5,c:['#f8ecd6','#6b3f2a','#c08a5a'],al:['Gluten','Milk','Egg'],quick:1},
- {id:'x2',cat:'Desserts',shape:'cannolo',name:'Cannolo siciliano',desc:'Ricotta, orange peel, pistachio',price:3.8,c:['#d99a52','#fbf6ee','#8fb04a'],al:['Gluten','Milk','Nuts'],quick:1}];
+ {id:'n2',img:'art/ph-piadina.webp',cat:'Panini',shape:'panino',name:'Piadina caprese',desc:'Mozzarella, tomato, basil, olive oil',price:9.5,c:['#fbf6ee','#e2452b','#4f9a3c'],al:['Gluten','Milk'],veg:1},
+ {id:'s1',img:'art/ph-panzanella.webp',cat:'Salads',shape:'salad',name:'Panzanella',desc:'Tomatoes, bread, cucumber, red onion, basil',price:9.8,c:['#e2452b','#88b54f','#e9c98f'],al:['Gluten'],veg:1},
+ {id:'d1',img:'art/ph-limonata.webp',cat:'Drinks',shape:'glass',name:'Limonata',desc:'Sicilian lemon, sparkling. 33 cl',price:3.5,c:['#fbe27a','#fff8d0'],al:[],quick:1},
+ {id:'d2',img:'art/ph-espresso.webp',cat:'Breakfast',shape:'cup',name:'Espresso',desc:'Double shot, roasted in Luxembourg',price:2.2,c:['#5a3424','#c79a6a'],al:[],quick:1},
+ {id:'x1',img:'art/ph-tiramisu.webp',cat:'Desserts',shape:'tiramisu',name:'Tiramisù',desc:'Mascarpone, savoiardi, espresso, cocoa',price:4.5,c:['#f8ecd6','#6b3f2a','#c08a5a'],al:['Gluten','Milk','Egg'],quick:1},
+ {id:'x2',img:'art/ph-cannolo.webp',cat:'Desserts',shape:'cannolo',name:'Cannolo siciliano',desc:'Ricotta, orange peel, pistachio',price:3.8,c:['#d99a52','#fbf6ee','#8fb04a'],al:['Gluten','Milk','Nuts'],quick:1}];
 const EXTRAS=[{id:'parm',name:'Extra parmigiano',p:1},{id:'burr',name:'Burrata on top',p:3},{id:'chil',name:'Chilli oil',p:.5},{id:'bread',name:'Focaccia on the side',p:1.5}];
 const MAXX=3,LARGE=2;
 const SLOTS=(()=>{const a=[];for(let m=12*60;m<=13*60+45;m+=15){const t=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');a.push({t,full:t==='12:30',left:[6,4,0,3,5,7,9,12][a.length]})}return a})();
@@ -694,13 +703,13 @@ const steamIco='<svg viewBox="0 0 26 20" aria-hidden="true"><path d="M7 18c-4-4 
 /* owner content: the owner edits it in Staff → Owner settings; saved online when SB is set, else on this device */
 const SB={url:'https://kgsvdyyhzbqylfpldmcm.supabase.co',key:'sb_publishable_0tDSOrsun0EVUE18hHxwPw_4-oLsale'}; /* Supabase project URL and publishable key, filled in once the project exists */
 const ALG=['Gluten','Milk','Egg','Nuts','Peanuts','Soy','Fish','Crustaceans','Molluscs','Celery','Mustard','Sesame','Sulphites','Lupin'];
-const SHAPE={Pasta:'pasta',Panini:'panino',Salads:'salad',Drinks:'glass',Desserts:'tiramisu'};
+const SHAPE={Breakfast:'cup',Pasta:'pasta',Panini:'panino',Salads:'salad',Drinks:'glass',Desserts:'tiramisu'};
 const clean=(v,n=120)=>String(v??'').replace(/[<>"`]/g,'').trim().slice(0,n); /* owner text is data, never markup */
 const okImg=u=>typeof u==='string'&&/^(art\/[\w.-]+|data:image\/(jpeg|png|webp);base64,[\w+/=]+|https:\/\/[\w.-]+\.supabase\.co\/storage\/v1\/object\/public\/[\w./-]+)$/.test(u)?u:undefined;
 const content=()=>({menu:MENU.map(d=>({...d})),week:WEEK,hours:{open:STOP.open,close:STOP.close},promo:PROMO,pts:PTS,refPts:REF_PTS,rewards:REWARDS,phone:TRUCK_PHONE,seller:SELLER});
 function applyContent(c){if(!c||typeof c!=='object')return;
  if(Array.isArray(c.menu)&&c.menu.length){const old=new Map(MENU.map(d=>[d.id,d]));MENU.splice(0,MENU.length,...c.menu.slice(0,80).map(x=>{const cat=CATS.includes(x.cat)?x.cat:'Pasta',base=MENU.find(d=>d.cat===cat)||{};
-  return Object.assign(old.get(x.id)||{},{id:clean(x.id,24)||('m'+Math.random().toString(36).slice(2,8)),cat,shape:SHAPE[cat],c:x.c||base.c||['#f1c27d','#d9452b','#f6efe3'],name:clean(x.name,60)||'Dish',desc:clean(x.desc,160),price:Math.max(0,Math.min(99,+x.price||0)),al:(x.al||[]).filter(a=>ALG.includes(a)),veg:x.veg?1:0,out:x.out?1:0,hide:x.hide?1:0,img:okImg(x.img),size:cat==='Pasta'?1:0,quick:['Drinks','Desserts'].includes(cat)?1:0})}))}
+  return Object.assign(old.get(x.id)||{},{id:clean(x.id,24)||('m'+Math.random().toString(36).slice(2,8)),cat,shape:SHAPE[cat],c:x.c||base.c||['#f1c27d','#d9452b','#f6efe3'],name:clean(x.name,60)||'Dish',desc:clean(x.desc,160),price:Math.max(0,Math.min(99,+x.price||0)),al:(x.al||[]).filter(a=>ALG.includes(a)),veg:x.veg?1:0,out:x.out?1:0,hide:x.hide?1:0,img:okImg(x.img)||old.get(x.id)?.img,size:cat==='Pasta'?1:0,quick:['Breakfast','Drinks','Desserts'].includes(cat)?1:0})}))}
  if(Array.isArray(c.week))c.week.slice(0,5).forEach((w,i)=>{if(WEEK[i])WEEK[i]=[WEEK[i][0],clean(w[1],60),clean(w[2],80)]});
  if(c.hours){if(/^\d\d:\d\d$/.test(c.hours.open))STOP.open=c.hours.open;if(/^\d\d:\d\d$/.test(c.hours.close))STOP.close=c.hours.close}
  if(c.promo){const k=clean(c.promo.code,20).toUpperCase().replace(/[^A-Z0-9]/g,'');if(k)PROMO.code=k;PROMO.pct=Math.max(5,Math.min(50,Math.round(+c.promo.pct)||20))}
@@ -756,7 +765,7 @@ const ptsLine=()=>{const n=nextRw();return n?`${n.p-st.points} points to a free 
 const dayIx=()=>{const d=new Date().getDay();return d>=1&&d<=5?d-1:-1};
 const tomorrow=()=>{const d=new Date().getDay();return WEEK[d>=1&&d<=4?d:0]};
 const hidden=d=>d.hide||d.al.some(a=>st.allergy.includes(a))||(st.prefs.includes('No pork')&&PORK.includes(d.id));
-const popular=()=>{const sc=d=>(d.id===DOTD?3:0)+(st.prefs.includes(d.cat)?2:0)+(st.prefs.includes('Vegetarian')&&d.veg?2:0)+(st.prefs.includes('Sweet tooth')&&d.cat==='Desserts'?2:0)+(d.img?1:0);return MENU.filter(d=>!d.out&&!hidden(d)).sort((a,b)=>sc(b)-sc(a)).slice(0,5)};
+const popular=()=>{const sc=d=>(d.id===DOTD?3:0)+(st.prefs.includes(d.cat)?2:0)+(st.prefs.includes('Vegetarian')&&d.veg?2:0)+(st.prefs.includes('Sweet tooth')&&d.cat==='Desserts'?2:0)+(d.img?1:0);return MENU.filter(d=>!d.out&&!hidden(d)&&(d.cat!=='Breakfast'||bfOpen())).sort((a,b)=>sc(b)-sc(a)).slice(0,5)};
 const pcard=d=>`<div class="pcard">${d.id===DOTD?'<span class="badge">Dish of the day</span>':''}<button class="dmain" data-dish="${d.id}"><span class="pic">${draw(d)}</span><span class="tx"><h4>${d.name}</h4><span class="price num">${eur(d.price)}</span></span></button><button class="qadd" data-qadd="${d.id}" aria-label="Add ${esc(d.name)} to bag">${ic.plus}</button></div>`;
 const offers=()=>[...(!st.promoUsed?[{img:'art/ph-rigatoni-top.webp',t:PROMO.pct+'% off your first order',s:`Code ${PROMO.code} · Monday to Friday · ${ends()}`,b:st.promo?`<button class="mini ghost" disabled>${ic.check}Applied</button>`:'<button class="mini" data-wcopy>Apply</button>'}]:[]),
  {img:'art/ill-panini.webp',t:`${REF_PTS} points per colleague`,s:`They get ${PROMO.pct}% off their first order`,b:'<button class="mini" data-go="refer">Invite</button>'},
@@ -767,8 +776,8 @@ const who=(o,l,staff)=>o.group&&l.who?`<span class="small mute">${esc(staff&&l.w
 /* state */
 let st={screen:'home',cat:'Pasta',cart:[],user:null,order:null,group:null,notify:'sms',stamps:7,vip:false,cb:{step:0,sel:[null,null,null]},wk:{d:{},open:null},rb:{left:3},tip:0,tipc:0,vote:null,spun:0,prize:null,upsold:0,rt:{i:0,s:0,tags:[],note:''},ofc:{n:20,time:'12:15'},gift:{amt:15,to:'',msg:'',via:'message'},plan:'p10',passWait:false,points:640,favs:[],prefs:[],allergy:[],offices:[],near:false,nt:{sms:true,whatsapp:false,email:false,offers:false},co:{},q:'',mf:{},promoOff:false,pcode:'',del:0,auth:{tab:'phone',val:'',step:'enter',next:'home'},name:null,promo:false,promoUsed:false,slot:'12:15',payWith:'apple',dish:null,back:'home',sf:'new',hit:'',enter:true,dockIn:false,bump:false,
  past:[{code:'A12',date:'Mon 7 Dec',items:'Rigatoni all\'amatriciana, Limonata',total:16,pay:'apple',paidAt:'12:02'},{code:'B04',date:'Thu 3 Dec',items:'Piadina caprese',total:9.5,pay:'terminal',paidAt:'12:31'}]};
-try{const s=JSON.parse(localStorage.getItem('tavola2')||'null');if(s){st.user=s.user||null;st.name=s.name||null;st.past=s.past||st.past;for(const k of ['vote','spun','passWait','stamps','vip','since','points','favs','prefs','allergy','offices','near','nt','co'])if(s[k]!=null)st[k]=s[k];st.promoUsed=!!s.promoUsed}}catch(e){}
-const save=()=>{try{localStorage.setItem('tavola2',JSON.stringify({vote:st.vote,spun:st.spun,passWait:st.passWait,stamps:st.stamps,vip:st.vip,since:st.since,user:st.user,name:st.name,past:st.past,points:st.points,favs:st.favs,prefs:st.prefs,allergy:st.allergy,offices:st.offices,near:st.near,nt:st.nt,co:st.co,promoUsed:st.promoUsed}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('tavola2')||'null');if(s){st.user=s.user||null;st.name=s.name||null;st.past=s.past||st.past;for(const k of ['vote','spun','passWait','stamps','vip','since','points','favs','prefs','allergy','offices','near','nt','co','cv'])if(s[k]!=null)st[k]=s[k];st.promoUsed=!!s.promoUsed}}catch(e){}
+const save=()=>{try{localStorage.setItem('tavola2',JSON.stringify({vote:st.vote,spun:st.spun,passWait:st.passWait,stamps:st.stamps,vip:st.vip,since:st.since,user:st.user,name:st.name,past:st.past,points:st.points,favs:st.favs,prefs:st.prefs,allergy:st.allergy,offices:st.offices,near:st.near,nt:st.nt,co:st.co,cv:st.cv,promoUsed:st.promoUsed}))}catch(e){}};
 const mk=(code,name,slot,step,items,pay,paidAt,age=0,group=null)=>({code,name,slot,step,items,pay,group,paid:pay!=='terminal'||step===3,paidAt:pay!=='terminal'||step===3?paidAt:'',token:code.toLowerCase()+'x7',since:Date.now()-age*60000,notify:'sms',notified:step>=2?'Text message sent':''});
 const w=(l,n)=>({...l,who:n});
 st.queue=[ /* sample orders for the staff view; age = minutes in the current step */
@@ -896,6 +905,13 @@ const daysLeft=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMont
 const chalCard=()=>{const n=Math.min(CGOAL,tried().length);return `<button class="chal" data-go="challenge"><span class="medal${n>=CGOAL?' on':''}">${starSvg}</span><span style="flex:1"><b>${monthName()} challenge</b><br><span class="small mute">Try ${CGOAL} different dishes · ${daysLeft()} days left</span><span class="bar"><i style="width:${n/CGOAL*100}%"></i></span></span><b class="num">${n}/${CGOAL}</b></button>`};
 const nutRing=(v,max,unit,lab)=>{const has=typeof v==='number';return `<div><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="bg" cx="26" cy="26" r="22"/>${has?`<circle class="fg" cx="26" cy="26" r="22" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset:${100-Math.min(100,v/max*100)}"/>`:''}</svg><b class="num">${has?v+unit:'—'}</b><span>${lab}</span></div>`};
 const busyOf=s=>s.full?1:Math.max(.15,1-s.left/12*.85);
+const BF={open:'07:30',close:'10:30'}; /* sample breakfast hours: pickup 07:30–10:15 */
+const toMin=t=>{const[h,m]=t.split(':');return h*60+ +m},nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const BSLOTS=(()=>{const a=[];for(let m=toMin(BF.open);m<toMin(BF.close);m+=15)a.push(String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return a})();
+const bfLeft=()=>BSLOTS.filter(t=>toMin(t)>=nowMin()+10),bfOpen=()=>bfLeft().length>0,bfCart=()=>st.cart.some(l=>l.d.cat==='Breakfast');
+const slotList=()=>bfCart()?bfLeft().map(t=>({t})):SLOTS;
+let CV=null;const cvLoad=()=>{if(CV||!SB.url)return;CV={lunch:0,afternoon:0};api({op:'coffee'}).then(r=>{CV=r.counts||CV;render()}).catch(()=>{})};
+const coffeeCard=()=>{cvLoad();const v=st.cv,c=CV||{};return `<div class="card" style="margin-top:16px"><b>Coffee at lunch?</b><p class="small mute" style="margin:4px 0 12px">For now coffee comes with breakfast only. Vote for when you want it, and we'll add it once enough people ask.</p><div class="row">${[['lunch','At lunch'],['afternoon','In the afternoon']].map(([k,l])=>`<button class="chipb" data-cv="${k}" aria-pressed="${v===k}">${l}${c[k]?` · ${c[k]}`:''}</button>`).join('')}</div>${v?'<p class="small" style="margin:8px 0 0;color:var(--basil)">Thanks, your vote is in</p>':''}</div>`};
 const quietSlot=()=>SLOTS.filter(s=>!s.full).reduce((a,b)=>busyOf(b)<busyOf(a)?b:a);
 const busyCard=()=>{const q=quietSlot(),cur=SLOTS.find(s=>s.t===st.slot)||q,lv=b=>b>.8?'Very busy':b>.5?'Busy':'Usually quiet';return `<div class="busyc"><div class="grp" style="margin:0"><b>How busy</b><span class="small mute">Sample</span></div><p class="small mute" style="margin:2px 0 0" id="bhint">${cur.t} · ${lv(busyOf(cur))}${cur!==q?` · ${q.t} is quieter`:''}</p><div class="bars" role="group" aria-label="How busy each pickup time is">${SLOTS.map(s=>`<button data-slot="${s.t}" aria-pressed="${st.slot===s.t}" aria-label="${s.t}: ${s.full?'full':lv(busyOf(s))}" ${s.full?'disabled':''}><i style="height:${busyOf(s)*100}%;${s.full?"background:repeating-linear-gradient(135deg,#d9c7b8 0 4px,transparent 4px 8px)":""}"></i></button>`).join('')}</div><div class="blab">${SLOTS.map((s,i)=>`<span>${i%2?'':s.t}</span>`).join('')}</div></div>`};
 const heartSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2.1 0 3.6 1.2 4.4 2.5h2C13.8 6.2 15.3 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>';
@@ -916,6 +932,7 @@ const S={
 home:()=>`<div class="top"><img class="logo" src="logo-wordmark.png" alt="A Tavola" style="flex:none"><span style="flex:1"></span><span class="chip" style="background:var(--basils);color:var(--basil)">Open now</span></div><main>
  <div class="stop"><img src="hero-bowl.jpg" alt="Burrata bowl with grilled vegetables, farro and basil"><div class="in"><img class="deco" src="deco-sprig-green.png" alt=""><h2>Lunch at ${STOP.place}</h2><div class="row"><span class="chip">${ic.pin}${STOP.spot}</span><span class="chip">${ic.clock}${STOP.open} – ${STOP.close}</span></div><button class="link" data-go="where" style="color:#fff;margin-top:12px">Where we are this week</button></div></div>
  <p class="small mute" style="margin:8px 4px 0">${[5,6,0].includes(new Date().getDay())?'Monday':'Tomorrow'}: ${esc(tomorrow()[1])}</p>
+ <div class="card usual" style="margin-top:12px"><img src="art/ph-pastry-box.webp" alt="" width="640" height="637" style="object-fit:contain"><span><b>Breakfast</b><br><span class="small mute">${bfOpen()?`Open · pickup ${BF.open} – ${BF.close}`:`Closed · opens ${BF.open}`}</span></span><button class="mini" data-go="breakfast">${bfOpen()?'Order':'See menu'}</button></div>
  ${st.order?`<button class="banner" data-go="status"><span class="dot"></span><span><b>${st.order.step===2?'Your lunch is ready':'Order '+st.order.code+' is being prepared'}</b><br><span class="small mute">Pickup ${st.order.slot} · show your ticket at the truck</span></span></button>`:''}
  <button class="banner soft" data-go="rewards">${ic.rewards}<span><b class="num">${st.points} points</b><br><span class="small mute">${ptsLine()}</span></span></button>
  ${rail()}${flashCard()}${st.past.length?`<div class="card usual"><img src="art/ph-panino.webp" alt="" width="520" height="343"><span><b>Your usual</b><br><span class="small mute">${esc(st.past[0].items)}</span></span><button class="mini" data-re="0">Reorder</button></div>`:''}<div class="tiles" style="margin-top:16px"><button class="tile" data-combo><b>Lunch combo</b><span>Dish, drink and dessert</span><img src="art/ill-panini.webp" alt=""></button><button class="tile ink" data-go="week"><b>Plan your week</b><span>Lunch sorted, Monday to Friday</span><img src="art/ill-spaghetti.webp" alt=""></button></div><h3>Order ahead, skip the queue</h3><p class="mute">Choose your lunch and a pickup time, pay online or at the truck, then show your ticket. Nothing to download.</p>
@@ -926,8 +943,11 @@ home:()=>`<div class="top"><img class="logo" src="logo-wordmark.png" alt="A Tavo
 menu:()=>`${top("Today's menu")}<main>${st.group?`<button class="banner soft" data-go="group" style="margin:0 0 8px">${ic.people}<span><b>Adding to group order ${st.group.code}</b><br><span class="small mute">Your dishes go into the team order · back to group</span></span></button>`:''}<img class="mhead" src="art/ill-food-row.webp" alt="" width="800" height="458"><form class="srch" id="fs" role="search" novalidate><input class="inp" id="q" type="search" placeholder="Search dishes" value="${esc(st.q)}" aria-label="Search dishes" autocomplete="off"></form>
  ${(()=>{const q=st.q.toLowerCase(),f=st.mf,any=!!(q||f.veg||f.cheap||f.ng||f.fav),list=MENU.filter(d=>!hidden(d)&&(any||d.cat===st.cat)&&(!q||(d.name+' '+d.desc).toLowerCase().includes(q))&&(!f.veg||d.veg)&&(!f.cheap||d.price<10)&&(!f.ng||!d.al.includes('Gluten'))&&(!f.fav||fav(d.id))),nh=MENU.filter(hidden).length;
  return `<div class="cats" role="toolbar" aria-label="Filters">${[['veg','Vegetarian'],['cheap','Under €10'],['ng','No gluten'],['fav','Favourites']].map(([k,l])=>`<button class="chipb" data-mf="${k}" aria-pressed="${!!f[k]}">${k==='fav'?ic.heart:''}${l}</button>`).join('')}</div>
- ${any?`<p class="small mute" style="margin:4px 0 0">${list.length} dish${list.length===1?'':'es'} · <button class="link" data-mfclear>Clear</button></p>`:`<div class="cats" role="toolbar" aria-label="Categories">${CATS.map(c=>`<button class="chipb" data-cat="${c}" aria-pressed="${st.cat===c}">${CIMG[c]?`<img src="${CIMG[c]}" alt="">`:''}${c}</button>`).join('')}</div>`}
- ${list.map(dishRow).join('')||'<p class="mute">No dish matches. Try another word or filter.</p>'}${nh?`<p class="small mute">${nh} dish${nh===1?' is':'es are'} hidden for your food settings. <button class="link" data-go="profile">Change</button></p>`:''}`})()}</main>${bagDock()}${tabbar('menu')}`,
+ ${any?`<p class="small mute" style="margin:4px 0 0">${list.length} dish${list.length===1?'':'es'} · <button class="link" data-mfclear>Clear</button></p>`:`<div class="cats" role="toolbar" aria-label="Categories">${CATS.filter(c=>c!=='Breakfast').map(c=>`<button class="chipb" data-cat="${c}" aria-pressed="${st.cat===c}">${CIMG[c]?`<img src="${CIMG[c]}" alt="">`:''}${c}</button>`).join('')}</div>`}
+ ${list.map(dishRow).join('')||'<p class="mute">No dish matches. Try another word or filter.</p>'}${!any&&st.cat==='Drinks'?coffeeCard():''}${nh?`<p class="small mute">${nh} dish${nh===1?' is':'es are'} hidden for your food settings. <button class="link" data-go="profile">Change</button></p>`:''}`})()}</main>${bagDock()}${tabbar('menu')}`,
+breakfast:()=>{const open=bfOpen(),list=MENU.filter(d=>d.cat==='Breakfast'&&!hidden(d));return `${top('Breakfast','home')}<main><img class="mhead" src="art/ill-breakfast-table.webp" alt="" width="640" height="640" style="max-height:220px;object-fit:contain">
+ <p style="margin:8px 0 0"><span class="chip" style="${open?'background:var(--basils);color:var(--basil)':''}">${open?'Open now':'Closed now'}</span></p><p class="mute" style="margin:8px 0 0">${open?`Order now and pick up between ${BF.open} and ${BF.close}.`:`Breakfast is served ${BF.open} – ${BF.close}. Back tomorrow morning.`}</p>
+ <div style="${open?'':'opacity:.55'}">${list.map(dishRow).join('')}</div>${coffeeCard()}</main>${bagDock()}${tabbar('home')}`},
 dish:()=>{const d=st.dish,l=st.draft,full=l.x.length>=MAXX;return `<main><div class="dhero"><button class="dback" data-go="${st.back}" aria-label="Close">${ic.back}</button>${d.id===DOTD?'<span class="badge">Dish of the day</span>':''}${draw(d)}${heart(d.id)}${STICK}</div>
  <div class="dsheet"><p class="dkick">${ic.menu}${d.cat}${d.veg?' · <span class="veg">Vegetarian</span>':''}</p>
  <div class="dhead"><h2>${d.name}</h2><b class="num">${eur(d.price)}</b></div>
@@ -938,11 +958,11 @@ dish:()=>{const d=st.dish,l=st.draft,full=l.x.length>=MAXX;return `<main><div cl
  ${['Pasta','Panini','Salads'].includes(d.cat)?`<div class="grp"><h3>Extras</h3><span class="req">Optional · up to ${MAXX}</span></div>${EXTRAS.map(e=>{const on=l.x.includes(e.id),dis=full&&!on;return `<label class="opt${dis?' dis':''}"><span><input type="checkbox" data-x="${e.id}" ${on?'checked':''} ${dis?'disabled':''}>${e.name}</span><span class="mute num">+${eur(e.p)}</span></label>`}).join('')}`:''}
  <label class="f" for="note" style="margin-top:24px">Note for the kitchen</label><input class="inp" id="note" placeholder="No onions, extra crispy" value="${esc(l.note)}"></main>
  <div class="dock"><div class="dockrow"><div class="qty"><button data-q="-1" aria-label="One less">−</button><output aria-live="polite">${l.q}</output><button data-q="1" aria-label="One more">+</button></div><button class="btn" data-add>Add · <span class="num">${eur(lineTotal(l))}</span></button></div></div>`},
-checkout:()=>{if(!st.promo&&!st.promoOff&&!st.promoUsed&&weekday()&&grand())st.promo=true;const sub=grand(),later=st.payWith==='terminal',g=st.group,mail=st.user&&st.user.includes('@'),opts=!st.user?['sms','whatsapp','email','none']:mail?['email','none']:['sms','whatsapp','none'];if(!opts.includes(st.notify))st.notify=opts[0];
+checkout:()=>{const sl=slotList();if(sl.length&&!sl.some(x=>x.t===st.slot))st.slot=(sl.find(x=>!x.full)||sl[0]).t;if(!st.promo&&!st.promoOff&&!st.promoUsed&&weekday()&&grand())st.promo=true;const sub=grand(),later=st.payWith==='terminal',g=st.group,mail=st.user&&st.user.includes('@'),opts=!st.user?['sms','whatsapp','email','none']:mail?['email','none']:['sms','whatsapp','none'];if(!opts.includes(st.notify))st.notify=opts[0];
  const lines=st.cart.map((l,i)=>`<div class="line" style="align-items:center"><span><b>${l.q}×</b> ${l.d.name}${desc(l)?`<br><span class="small mute">${desc(l)}</span>`:''}${l.note?`<br><span class="small mute">“${esc(l.note)}”</span>`:''}</span><span><button class="ib" style="width:36px;height:36px;display:inline-grid;vertical-align:middle;margin-right:8px" data-rm="${i}" aria-label="Remove ${esc(l.d.name)}">${ic.close}</button>${eur(lineTotal(l))}</span></div>`).join('');
  return `${top('Checkout',g?'group':'menu')}<main>
  ${sub?`<button class="btn appay" data-xp>Pay with Apple Pay</button><div class="or">${st.user?'or pay another way':'express, no sign-up · or continue below'}</div><h3 style="margin-top:4px">Pickup point</h3><div class="map">${mapSvg}</div><p style="margin-top:12px"><b>${STOP.spot}</b><br><span class="mute small">${STOP.place} · the red truck</span></p>
- <h3>Pickup time</h3>${busyCard()}<div class="slots" role="group" aria-label="Pickup time">${SLOTS.map(s=>`<button data-slot="${s.t}" aria-pressed="${st.slot===s.t}" ${s.full?'disabled':''}>${s.t}<small>${s.full?'Full':s.left+' left'}</small></button>`).join('')}</div>
+ <h3>Pickup time</h3>${bfCart()?'':busyCard()}<div class="slots" role="group" aria-label="Pickup time">${slotList().map(s=>`<button data-slot="${s.t}" aria-pressed="${st.slot===s.t}" ${s.full?'disabled':''}>${s.t}<small>${s.full?'Full':s.left!=null?s.left+' left':'Breakfast'}</small></button>`).join('')}</div>
  ${g?`<div class="grp"><h3>Group order ${g.code} · ${1+g.others.length} people</h3><button class="link" data-go="group">Manage</button></div><p class="small mute" style="margin:8px 0 0">You</p>${lines||'<p class="small mute">Nothing yet</p>'}${g.others.map(m=>`<p class="small mute" style="margin:12px 0 0">${esc(m.name)}</p>${m.items.map(l=>`<div class="line"><span><b>${l.q}×</b> ${l.d.name}${desc(l)?`<br><span class="small mute">${desc(l)}</span>`:''}</span><span>${eur(lineTotal(l))}</span></div>`).join('')}`).join('')}<p class="small mute" style="margin-top:8px">Each person's food is bagged and labelled with their name.</p>`:`<h3>Your bag</h3>${lines}`}
  <button class="btn ghost" data-go="menu" style="min-height:48px;margin-top:8px">Add more</button>
  <h3>Payment</h3><div class="pay" role="radiogroup">${[['apple','Apple Pay','Fastest'],['google','Google Pay',''],['card','Card online','Visa, Mastercard'],['terminal','Pay at the truck','Card or phone on our terminal when you collect']].map(([k,n,s])=>`<label><input type="radio" name="pay" value="${k}" ${st.payWith===k?'checked':''}><span>${n}${s?`<small>${s}</small>`:''}</span></label>`).join('')}</div>
@@ -1258,7 +1278,7 @@ addEventListener('offline',()=>$('#off').classList.add('show'));addEventListener
 addEventListener('hashchange',()=>{if(location.hash==='#staff'&&st.screen!=='staff')go('staff')});
 if(location.hash==='#staff')st.screen='staff';else if(location.hash==='#cards')st.screen='cards';else{try{if(!localStorage.getItem('atavola-seen'))st.screen='splash'}catch(e){}}
 const quiet=()=>st.screen!=='dish'&&st.screen!=='login';
-function addToBag(line){const was=cartCount();st.cart.push(line);st.dockIn=!was;st.bump=!!was;toast(line.d.name+' added to your bag')}
+function addToBag(line){const b=line.d.cat==='Breakfast';if(b&&!bfOpen()){toast(`Breakfast is served ${BF.open} – ${BF.close}`);return}if(st.cart.some(l=>(l.d.cat==='Breakfast')!==b)){toast('Breakfast and lunch are separate orders. Finish this one first.');return}const was=cartCount();st.cart.push(line);st.dockIn=!was;st.bump=!!was;toast(line.d.name+' added to your bag')}
 
 /* order progress: demo timing until staff takes over */
 function place(){if(!SB.url)return placeNow();if(st.placing)return;st.placing=1;
@@ -1347,9 +1367,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(D.go){go(D.go);return}
  if(D.cat){st.cat=D.cat;render();return}
  if(D.qadd){addToBag(it(D.qadd));render();return}
+ if(D.cv){st.cv=D.cv;save();if(SB.url)api({op:'request',kind:'coffee',payload:{when:D.cv}}).then(r=>{if(r.counts){CV=r.counts;render()}}).catch(()=>{});render();return}
  if(D.dish){st.back=st.screen;st.dish=M(D.dish);st.draft=it(D.dish);go('dish');return}
  if(D.q){st.draft.q=Math.max(1,st.draft.q+ +D.q);st.draft.note=$('#note').value;render();return}
- if('add' in D){st.draft.note=$('#note').value.trim();addToBag(st.draft);go(st.back==='home'?'home':'menu');return}
+ if('add' in D){st.draft.note=$('#note').value.trim();addToBag(st.draft);go(st.back==='home'||st.back==='breakfast'?st.back:'menu');return}
  if(D.slot){st.slot=D.slot;render();return}
  if(D.rm){const l=st.cart.splice(+D.rm,1)[0];if(l&&l.rp){st.points+=l.rp;save()}render();return}
  if('pay' in D){if(!st.user){st.auth.step='enter';st.auth.next='checkout';go('login');return}
@@ -1437,7 +1458,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const err=$('#err'),V=
   ownerCall({}).then(()=>{st.own=1;render()}).catch(er=>{err.textContent=er.message;$('#pin').value='';$('#pin').focus()});return}
  if(e.target.id==='fdish'){const name=clean(V('on'),60),price=parseFloat(V('op').replace(',','.'));
   if(!name){err.textContent='Enter the dish name';$('#on').focus();return}if(!(price>0&&price<100)){err.textContent='Enter a price, e.g. 12,50';$('#op').focus();return}
-  const cat=$('#oc').value,x={name,desc:clean(V('od'),160),price:Math.round(price*100)/100,cat,shape:SHAPE[cat],al:[...document.querySelectorAll('[name=oal]:checked')].map(i=>i.value),veg:$('#ov').checked?1:0,hide:$('#oh').checked?1:0,size:cat==='Pasta'?1:0,quick:['Drinks','Desserts'].includes(cat)?1:0};
+  const cat=$('#oc').value,x={name,desc:clean(V('od'),160),price:Math.round(price*100)/100,cat,shape:SHAPE[cat],al:[...document.querySelectorAll('[name=oal]:checked')].map(i=>i.value),veg:$('#ov').checked?1:0,hide:$('#oh').checked?1:0,size:cat==='Pasta'?1:0,quick:['Breakfast','Drinks','Desserts'].includes(cat)?1:0};
   if(st.oimg!==undefined)x.img=st.oimg||undefined;
   if(st.oe==='new'){const base=MENU.find(d=>d.cat===cat)||MENU[0];MENU.push({id:'m'+Date.now().toString(36),c:base.c,...x})}else Object.assign(M(st.oe),x);
   st.oe=null;st.oimg=undefined;render();scrollTo(0,0);publish(name+' saved');return}
