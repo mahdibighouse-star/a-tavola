@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   try {
-    const { pin, content, photo } = await req.json();
+    const { pin, content, photo, staffPin } = await req.json();
     if (typeof pin !== "string" || pin.length < 6 || pin.length > 100) return json({ error: "At least 6 characters" }, 400);
 
     const h = await hash(pin);
@@ -38,6 +38,12 @@ Deno.serve(async (req) => {
         return json({ error: "Wrong passcode" }, 401);
       }
       if (sec.fails) await db.from("owner_secret").update({ fails: 0, locked_until: null }).eq("id", 1);
+    }
+
+    if (staffPin !== undefined) { // owner sets or changes the staff passcode
+      if (typeof staffPin !== "string" || staffPin.length < 4 || staffPin.length > 100) return json({ error: "Staff passcode: at least 4 characters" }, 400);
+      const { error } = await db.from("staff_secret").upsert({ id: 1, pin_hash: await hash("staff:" + staffPin), fails: 0, locked_until: null });
+      return error ? json({ error: "Could not save" }, 500) : json({ ok: true });
     }
 
     if (photo) {
