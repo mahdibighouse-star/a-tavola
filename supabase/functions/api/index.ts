@@ -15,6 +15,46 @@ const sha = async (s: string) =>
     .map((b) => b.toString(16).padStart(2, "0")).join("");
 const str = (v: unknown, n: number) => String(v ?? "").replace(/[<>"`]/g, "").trim().slice(0, n);
 const r2 = (n: number) => Math.round(n * 100) / 100;
+const APP = "https://a-tavola-nu.vercel.app";
+const FN = Deno.env.get("SUPABASE_URL") + "/functions/v1/api";
+class Say extends Error {} // an error whose message is safe to show the customer
+const h = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const okEmail = (e: string) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e);
+
+async function setting(k: string) {
+  const { data } = await db.from("settings").select("value").eq("key", k).maybeSingle();
+  return data?.value ?? "";
+}
+// Branded email: owner and customer text always escaped. Footer names the company that sells (from Truck details).
+async function page(title: string, body: string, unsub?: string) {
+  const s = (await content()).raw.seller ?? {};
+  const co = [s.name || "[Company name · to add]", s.addr || "[Registered address · to add]"].map(h).join(" · ");
+  return `<div style="background:#FDF5EA;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#2a1712">
+<div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:24px">
+<div style="font-size:22px;font-weight:bold;color:#C2361C;letter-spacing:.5px">A Tavola</div>
+<h1 style="font-size:20px;margin:16px 0 8px">${h(title)}</h1><div style="font-size:15px;line-height:1.5">${body}</div></div>
+<p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#8a7a70">A Tavola · ${co}${unsub ? `<br><a href="${APP}/?unsub=${unsub}" style="color:#8a7a70">Stop offer emails</a>` : ""}</p></div>`;
+}
+async function mail(to: string, subject: string, html: string, unsub?: string) {
+  const key = Deno.env.get("RESEND_API_KEY") || await setting("resend_key");
+  const from = Deno.env.get("MAIL_FROM") || await setting("mail_from");
+  if (!key || !from) throw new Say("Email sign-in isn't switched on yet. Use SMS for now.");
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from, to, subject, html,
+      headers: unsub ? { "List-Unsubscribe": `<${FN}?unsub=${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
+    }),
+  });
+  if (!r.ok) throw new Say("Could not send the email. Try again.");
+}
+async function unsub(token: string) {
+  if (!/^[0-9a-f-]{36}$/.test(token)) return false;
+  const { data } = await db.from("customers").update({ marketing_ok: false, marketing_at: new Date().toISOString() }).eq("unsub_token", token).select("device_hash");
+  return !!data?.length;
+}
+const itemsHtml = (lines: Record<string, any>[]) => lines.map((l) => `${l.q}× ${h(l.name)}`).join("<br>");
 
 // Same defaults as the app, used until the owner saves a menu.
 const DEFAULT = {
@@ -181,6 +221,10 @@ async function place(b: Record<string, any>) {
       if (promo) up.promo_used = true;
       if (cost) up.points = me.points - cost; // ponytail: read-then-write, use an SQL function if two orders race
       await db.from("customers").update(up).eq("device_hash", me.device_hash);
+      if (b.notify === "email" && me.email_verified_at) {
+        await mail(me.email, `Order ${code} · pickup ${slot}`, await page(`Thanks, ${name}! Order ${code} is in`,
+          `<p>Pick it up at <b>${slot}</b> at the truck. Show this code: <b style="font-size:18px">${code}</b></p><p>${itemsHtml(lines)}</p><p>Total <b>€${total.toFixed(2)}</b>${pay === "terminal" ? " · pay at the truck" : ""}</p><p>We'll email you again when it's ready.</p>`)).catch(() => {});
+      }
       return json({ order: pub(data) });
     }
     if (error.code !== "23505") break;
@@ -191,6 +235,8 @@ async function place(b: Record<string, any>) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
+  const u = new URL(req.url).searchParams.get("unsub");
+  if (u) return json({ ok: await unsub(u) });
   try {
     const b = await req.json();
     if (JSON.stringify(b).length > 20_000) return json({ error: "Too big" }, 400);
@@ -206,7 +252,7 @@ Deno.serve(async (req) => {
       case "me": { // points, stamps and recent orders
         const me = await customer(b.device);
         const { data } = await db.from("orders").select("*").eq("device_hash", me.device_hash).order("created_at", { ascending: false }).limit(20);
-        return json({ me: { name: me.name, points: me.points, stamps: me.stamps, collected: me.collected, promo_used: me.promo_used }, orders: (data ?? []).map(pub) });
+        return json({ me: { name: me.name, points: me.points, stamps: me.stamps, collected: me.collected, promo_used: me.promo_used, email: me.email_verified_at ? me.email : null, marketing_ok: me.marketing_ok, birthday: me.birthday }, orders: (data ?? []).map(pub) });
       }
 
       case "vote": {
@@ -222,6 +268,106 @@ Deno.serve(async (req) => {
       }
 
       case "coffee": return json({ counts: await coffeeCounts() });
+
+      case "code": { // email a 6-digit sign-in code. Per address: 1 every 30 s, 5 an hour, valid 10 minutes
+        await customer(b.device);
+        const email = String(b.email ?? "").trim().toLowerCase();
+        if (!okEmail(email)) return json({ error: "Enter a valid email address" }, 400);
+        const { data: row } = await db.from("email_codes").select("*").eq("email", email).maybeSingle();
+        const now = Date.now();
+        let sent = 1, ws = new Date(now).toISOString();
+        if (row) {
+          const inWin = now - +new Date(row.window_start) < 3600e3;
+          if (inWin && row.sent >= 5) return json({ error: "Too many codes. Try again in an hour." }, 429);
+          if (now - (+new Date(row.expires_at) - 600e3) < 30e3) return json({ error: "Wait 30 seconds before asking again" }, 429);
+          if (inWin) { sent = row.sent + 1; ws = row.window_start; }
+        }
+        const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
+        // ponytail: limits are per address only; add a per-device or IP limit if someone abuses it
+        await mail(email, `${code} is your A Tavola code`, await page("Your sign-in code",
+          `<p style="font-size:30px;letter-spacing:6px;font-weight:bold;margin:8px 0">${code}</p><p>Type it in the app within 10 minutes. If you didn't ask for it, ignore this email.</p>`));
+        await db.from("email_codes").upsert({ email, code_hash: await sha(`code:${email}:${code}`), expires_at: new Date(now + 600e3).toISOString(), tries: 0, sent, window_start: ws });
+        return json({ ok: true });
+      }
+
+      case "verify": { // check the code; the email then belongs to this phone
+        const me = await customer(b.device);
+        const email = String(b.email ?? "").trim().toLowerCase(), code = String(b.code ?? "");
+        const { data: row } = await db.from("email_codes").select("*").eq("email", email).maybeSingle();
+        if (!row || +new Date(row.expires_at) < Date.now()) return json({ error: "That code has expired. Ask for a new one." }, 400);
+        if (row.tries >= 5) return json({ error: "Too many tries. Ask for a new code." }, 429);
+        if (row.code_hash !== await sha(`code:${email}:${code}`)) {
+          await db.from("email_codes").update({ tries: row.tries + 1 }).eq("email", email);
+          return json({ error: "That code doesn't match. Use the latest one we sent." }, 400);
+        }
+        await db.from("email_codes").delete().eq("email", email);
+        // Same email used on another phone before: its points, stamps and choices move to this phone.
+        // ponytail: orders stay listed on the old phone; move them too if customers ask
+        const { data: old } = await db.from("customers").select("*").eq("email", email).neq("device_hash", me.device_hash);
+        const up: Record<string, any> = { email, email_verified_at: new Date().toISOString() };
+        if (old?.length) {
+          up.points = me.points + old.reduce((a, c) => a + c.points, 0);
+          up.stamps = Math.min(10, me.stamps + old.reduce((a, c) => a + c.stamps, 0));
+          up.collected = me.collected + old.reduce((a, c) => a + c.collected, 0);
+          up.promo_used = me.promo_used || old.some((c) => c.promo_used);
+          const o = old[0];
+          up.name = me.name || o.name; up.birthday = me.birthday || o.birthday;
+          if (o.marketing_ok && !me.marketing_ok) { up.marketing_ok = true; up.marketing_at = o.marketing_at; }
+          await db.from("customers").update({ email: null, email_verified_at: null, points: 0, stamps: 0, collected: 0, marketing_ok: false })
+            .in("device_hash", old.map((c) => c.device_hash));
+        }
+        const { data: cu } = await db.from("customers").update(up).eq("device_hash", me.device_hash).select().single();
+        return json({ ok: true, me: { name: cu.name, points: cu.points, stamps: cu.stamps, promo_used: cu.promo_used, email, marketing_ok: cu.marketing_ok, birthday: cu.birthday } });
+      }
+
+      case "profile": { // name, birthday (day and month) and "email me offers"
+        const me = await customer(b.device);
+        const up: Record<string, any> = {};
+        if (typeof b.name === "string") up.name = str(b.name, 40) || null;
+        if (b.birthday !== undefined) {
+          const v = String(b.birthday || "");
+          if (v && !/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) return json({ error: "Pick a day and a month" }, 400);
+          up.birthday = v || null;
+        }
+        if (b.marketing !== undefined) {
+          if (b.marketing && !me.email_verified_at) return json({ error: "Confirm your email first" }, 400);
+          up.marketing_ok = !!b.marketing; up.marketing_at = new Date().toISOString(); // when they said yes or no
+        }
+        const { error } = await db.from("customers").update(up).eq("device_hash", me.device_hash);
+        return error ? json({ error: "Could not save" }, 500) : json({ ok: true });
+      }
+
+      case "unsub": return (await unsub(String(b.token ?? ""))) ? json({ ok: true }) : json({ error: "That link has expired" }, 404);
+
+      case "daily": { // once a day from the database scheduler: birthday wishes
+        if (!b.key || b.key !== await setting("cron_key")) return json({ error: "No" }, 401);
+        const { day } = lux(), md = day.slice(5), year = +day.slice(0, 4);
+        const { data: list } = await db.from("customers").select("device_hash,name,email,unsub_token,bday_sent")
+          .eq("marketing_ok", true).eq("birthday", md).not("email_verified_at", "is", null);
+        let n = 0;
+        for (const c of list ?? []) {
+          if (c.bday_sent === year) continue;
+          await mail(c.email, "Happy birthday from A Tavola", await page(`Happy birthday${c.name ? ", " + c.name : ""}!`,
+            "<p>Everyone at the truck wishes you a lovely day. Come and see us for lunch.</p>", c.unsub_token)).then(() => n++).catch(() => {});
+          await db.from("customers").update({ bday_sent: year }).eq("device_hash", c.device_hash);
+        }
+        return json({ ok: true, birthdays: n });
+      }
+
+      case "offer": { // the owner emails an offer, sent through the owner function after the passcode check
+        if (!b.key || b.key !== await setting("cron_key")) return json({ error: "No" }, 401);
+        const { data: list } = await db.from("customers").select("name,email,unsub_token").eq("marketing_ok", true).not("email_verified_at", "is", null);
+        if (b.count) return json({ count: list?.length ?? 0 });
+        const subject = str(b.subject, 120), text = String(b.text ?? "").slice(0, 3000).trim();
+        if (!subject || !text) return json({ error: "Write a subject and a message" }, 400);
+        const body = text.split(/\n{2,}/).map((p) => `<p>${h(p).replace(/\n/g, "<br>")}</p>`).join("");
+        let n = 0;
+        for (const c of list ?? []) {
+          // ponytail: one email per call; switch to Resend's batch endpoint past a few hundred customers
+          await mail(c.email, subject, await page(subject, body, c.unsub_token)).then(() => n++).catch(() => {});
+        }
+        return json({ ok: true, sent: n });
+      }
 
       case "request": { // office lunch, pass waitlist, gift, rescue bag, rating, week plan, coffee vote
         const me = await customer(b.device);
@@ -253,6 +399,13 @@ Deno.serve(async (req) => {
           if (status === 3) up.paid = true; // handed over: paid online or on the terminal
           const { data, error } = await db.from("orders").update(up).eq("id", o.id).eq("status", o.status).select().single();
           if (error || !data) return json({ error: "Someone else just updated this order" }, 409);
+          if (status === 2 && o.notify === "email") {
+            const { data: cu } = await db.from("customers").select("email,email_verified_at").eq("device_hash", o.device_hash).single();
+            if (cu?.email_verified_at) {
+              await mail(cu.email, `Order ${o.code} is ready`, await page(`Your order ${o.code} is ready`,
+                `<p>Come to the truck and show code <b style="font-size:18px">${o.code}</b>.</p><p>${itemsHtml(o.lines)}</p>`)).catch(() => {});
+            }
+          }
           if (status === 3) { // points and a stamp when the lunch is collected
             const c = await content();
             const { data: cu } = await db.from("customers").select("points,stamps,collected").eq("device_hash", o.device_hash).single();
@@ -276,6 +429,7 @@ Deno.serve(async (req) => {
     }
     return json({ error: "Unknown request" }, 400);
   } catch (e) {
+    if (e instanceof Say) return json({ error: e.message }, 503);
     const m = e instanceof Error && e.message === "Unknown device" ? "Unknown device" : "Something went wrong";
     return json({ error: m }, m === "Unknown device" ? 400 : 500);
   }
