@@ -144,7 +144,6 @@ const FR = {
 "Search dishes": "Rechercher un plat",
 "Filters": "Filtres",
 "Favourites only": "Favoris seulement",
-"Your lunches": "Vos déjeuners",
 "Buon pranzo": "Buon pranzo",
 "Categories": "Catégories",
 "Vegetarian": "Végétarien",
