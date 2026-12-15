@@ -81,3 +81,36 @@ alter table public.orders enable row level security;
 alter table public.votes enable row level security;
 alter table public.requests enable row level security;
 alter table public.staff_secret enable row level security;
+
+-- Step 1: real email sign-in, offer consent, birthday wishes ------------------
+alter table customers add column if not exists email text;
+alter table customers add column if not exists email_verified_at timestamptz;
+alter table customers add column if not exists marketing_ok boolean not null default false; -- ticked "email me offers"
+alter table customers add column if not exists marketing_at timestamptz;                   -- when they agreed (proof of consent)
+alter table customers add column if not exists birthday text check (birthday ~ '^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'); -- MM-DD, no year
+alter table customers add column if not exists bday_sent int;                              -- year of the last birthday email
+alter table customers add column if not exists unsub_token uuid not null default gen_random_uuid();
+create index if not exists customers_email on customers (lower(email));
+
+create table if not exists email_codes (   -- one-time sign-in codes, stored hashed
+  email text primary key,
+  code_hash text not null,
+  expires_at timestamptz not null,
+  tries int not null default 0,
+  sent int not null default 1,
+  window_start timestamptz not null default now()
+);
+alter table email_codes enable row level security;
+
+create table if not exists settings (key text primary key, value text not null); -- server-only (Resend key, sender, cron key)
+alter table settings enable row level security;
+insert into settings values ('cron_key', gen_random_uuid()::text) on conflict do nothing;
+
+create extension if not exists pg_net;
+create extension if not exists pg_cron;
+select cron.schedule('atavola-daily', '0 7 * * *', $$
+  select net.http_post(
+    url := 'https://kgsvdyyhzbqylfpldmcm.supabase.co/functions/v1/api',
+    headers := '{"Content-Type":"application/json"}'::jsonb,
+    body := jsonb_build_object('op','daily','key',(select value from settings where key='cron_key')))
+$$);

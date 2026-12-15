@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   try {
-    const { pin, content, photo, staffPin } = await req.json();
+    const { pin, content, photo, staffPin, mail } = await req.json();
     if (typeof pin !== "string" || pin.length < 6 || pin.length > 100) return json({ error: "At least 6 characters" }, 400);
 
     const h = await hash(pin);
@@ -44,6 +44,15 @@ Deno.serve(async (req) => {
       if (typeof staffPin !== "string" || staffPin.length < 4 || staffPin.length > 100) return json({ error: "Staff passcode: at least 4 characters" }, 400);
       const { error } = await db.from("staff_secret").upsert({ id: 1, pin_hash: await hash("staff:" + staffPin), fails: 0, locked_until: null });
       return error ? json({ error: "Could not save" }, 500) : json({ ok: true });
+    }
+
+    if (mail) { // email an offer (or count who agreed): the api function sends it
+      const { data: k } = await db.from("settings").select("value").eq("key", "cron_key").single();
+      const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/api", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...mail, op: "offer", key: k?.value }),
+      });
+      return json(await r.json().catch(() => ({ error: "Could not send" })), r.status);
     }
 
     if (photo) {
