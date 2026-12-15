@@ -128,6 +128,23 @@ async function customer(device: unknown, name?: string) {
   return c;
 }
 
+// BIOME loyalty card (Google Wallet). Secrets BIOME_URL + BIOME_API_KEY; without them the card is simply off.
+// The card is keyed by a hash of the customer, never the device id itself.
+async function biome(me: Record<string, any>, orderId?: string) {
+  const url = Deno.env.get("BIOME_URL"), key = Deno.env.get("BIOME_API_KEY");
+  if (!url || !key) return null;
+  const call = async (path: string, body: unknown) => {
+    const r = await fetch(url.replace(/\/$/, "") + "/api/index.php/connect/" + path, {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, body: JSON.stringify(body),
+    });
+    if (!r.ok) throw new Error("biome " + r.status);
+    return await r.json();
+  };
+  const externalId = await sha("biome:" + me.device_hash);
+  const card = await call("customers", { externalId, name: me.name || "Guest" });
+  return orderId ? await call("stamps", { externalId, orderId }) : card;
+}
+
 // Staff passcode, set by the owner in Owner settings. 5 wrong tries lock it for 15 minutes.
 async function staffOk(pin: unknown) {
   if (typeof pin !== "string" || pin.length < 4 || pin.length > 100) return "Enter the staff passcode";
@@ -253,6 +270,12 @@ Deno.serve(async (req) => {
         const me = await customer(b.device);
         const { data } = await db.from("orders").select("*").eq("device_hash", me.device_hash).order("created_at", { ascending: false }).limit(20);
         return json({ me: { name: me.name, points: me.points, stamps: me.stamps, collected: me.collected, promo_used: me.promo_used, email: me.email_verified_at ? me.email : null, marketing_ok: me.marketing_ok, birthday: me.birthday }, orders: (data ?? []).map(pub) });
+      }
+
+      case "wallet": { // "Add to Google Wallet" link for this customer's loyalty card
+        const card = await biome(await customer(b.device)).catch(() => null);
+        if (!card?.googleWalletUrl) return json({ error: "Wallet cards are not ready yet" }, 503);
+        return json({ url: card.googleWalletUrl, stamps: card.stamps, of: card.stampsRequired });
       }
 
       case "vote": {
@@ -412,6 +435,9 @@ Deno.serve(async (req) => {
             if (cu) await db.from("customers").update({
               points: cu.points + Math.floor(+o.total * c.pts), stamps: Math.min(10, cu.stamps + 1), collected: cu.collected + 1,
             }).eq("device_hash", o.device_hash);
+            // same stamp on the Wallet card; the order id makes a retry harmless
+            const { data: who } = await db.from("customers").select("*").eq("device_hash", o.device_hash).single();
+            if (who) await biome(who, o.id).catch(() => {});
           }
           return json({ order: pub(data) });
         }
