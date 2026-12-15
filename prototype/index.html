@@ -66,7 +66,8 @@ p{margin:0 0 8px}
 .lead{font-size:22px;font-weight:500;margin:20px 0 4px}
 .ob{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0;height:100dvh;overscroll-behavior-x:contain}
 .ob::-webkit-scrollbar{display:none}
-.wel{text-align:center;padding:20px 20px 200px}
+.wel{text-align:center;padding:20px 20px 200px;position:relative}
+.lang{display:flex;gap:4px;justify-content:flex-end}.wel .lang{position:absolute;top:12px;right:12px}.lang .chipb{min-height:36px;padding:0 12px;font-size:13px}
 .wel .pill{display:inline-block;background:var(--basil);color:#fff;font-weight:600;font-size:14px;padding:6px 16px;border-radius:999px;rotate:-2deg}
 .wel .logo{width:210px;max-width:62%;display:block;margin:14px auto 2px}
 .wel .kick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 auto}
@@ -663,6 +664,7 @@ nav.tab{grid-template-columns:repeat(5,1fr)}nav.tab button{font-size:12px}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Apple Pay"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="fr.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -787,8 +789,21 @@ const who=(o,l,staff)=>o.group&&l.who?`<span class="small mute">${esc(staff&&l.w
 /* state */
 let st={screen:'home',cat:'Pasta',cart:[],user:null,order:null,group:null,notify:'sms',stamps:7,vip:false,cb:{step:0,sel:[null,null,null]},wk:{d:{},open:null},rb:{left:3},tip:0,tipc:0,vote:null,spun:0,prize:null,upsold:0,rt:{i:0,s:0,tags:[],note:''},ofc:{n:20,time:'12:15'},gift:{amt:15,to:'',msg:'',via:'message'},plan:'p10',passWait:false,points:640,favs:[],prefs:[],allergy:[],offices:[],near:false,nt:{sms:true,whatsapp:false,email:false,offers:false},co:{},q:'',mf:{},promoOff:false,pcode:'',del:0,auth:{tab:'phone',val:'',step:'enter',next:'home'},name:null,promo:false,promoUsed:false,slot:'12:15',payWith:'apple',dish:null,back:'home',sf:'new',hit:'',enter:true,dockIn:false,bump:false,
  past:[{code:'A12',date:'Mon 7 Dec',items:'Rigatoni all\'amatriciana, Limonata',total:16,pay:'apple',paidAt:'12:02'},{code:'B04',date:'Thu 3 Dec',items:'Piadina caprese',total:9.5,pay:'terminal',paidAt:'12:31'}]};
-try{const s=JSON.parse(localStorage.getItem('tavola2')||'null');if(s){st.user=s.user||null;st.name=s.name||null;st.past=s.past||st.past;for(const k of ['vote','spun','passWait','stamps','vip','since','points','favs','prefs','allergy','offices','near','nt','co','cv'])if(s[k]!=null)st[k]=s[k];st.promoUsed=!!s.promoUsed}}catch(e){}
-const save=()=>{try{localStorage.setItem('tavola2',JSON.stringify({vote:st.vote,spun:st.spun,passWait:st.passWait,stamps:st.stamps,vip:st.vip,since:st.since,user:st.user,name:st.name,past:st.past,points:st.points,favs:st.favs,prefs:st.prefs,allergy:st.allergy,offices:st.offices,near:st.near,nt:st.nt,co:st.co,cv:st.cv,promoUsed:st.promoUsed}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('tavola2')||'null');if(s){st.user=s.user||null;st.name=s.name||null;st.past=s.past||st.past;for(const k of ['lang','vote','spun','passWait','stamps','vip','since','points','favs','prefs','allergy','offices','near','nt','co','cv'])if(s[k]!=null)st[k]=s[k];st.promoUsed=!!s.promoUsed}}catch(e){}
+if(!st.lang)st.lang=/^en/i.test(navigator.language||'')?'en':'fr';
+/* language: screens are written in English; in French every text shown is swapped from fr.js */
+const langBtns=()=>`<div class="lang" role="group" aria-label="Language">${[['fr','FR','Français'],['en','EN','English']].map(([k,l,n])=>`<button class="chipb" data-lang="${k}" aria-pressed="${st.lang===k}" aria-label="${n}">${l}</button>`).join('')}</div>`;
+function T1(k){if(k in FR)return FR[k];const n=[],nk=k.replace(/\d+/g,m=>(n.push(m),'#'));if(nk in FR){let i=0;return FR[nk].replace(/#/g,()=>n[i++])}
+ for(const [re,f] of FRX){const m=k.match(re);if(m)return f(...m.slice(1),x=>T1(x)??x)}
+ if(k.includes(' · ')){const p=k.split(' · '),q=p.map(x=>T1(x)??x);if(q.some((x,i)=>x!==p[i]))return q.join(' · ')}return null}
+function T(s){if(st.lang!=='fr'||!s||!/[a-zA-Z]/.test(s))return s;const k=s.replace(/\s+/g,' ').trim(),r=T1(k);return r==null?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0]}
+const TA=['placeholder','aria-label','alt','title'];
+function trTree(n){if(n.nodeType===3){const v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}if(n.nodeType!==1||n.nodeName==='SCRIPT'||n.nodeName==='STYLE')return;
+ for(const e of [n,...n.querySelectorAll('[placeholder],[aria-label],[alt],[title]')])for(const a of TA){const v=e.getAttribute(a);if(v){const t=T(v);if(t!==v)e.setAttribute(a,t)}}
+ const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(x.parentNode.nodeName==='SCRIPT')continue;const v=T(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v}}
+new MutationObserver(ms=>{if(st.lang!=='fr')return;for(const m of ms){if(m.type==='characterData')trTree(m.target);else m.addedNodes.forEach(trTree)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+const setLang=()=>{if(st.lang==='fr')trTree(document.body);document.documentElement.lang=st.lang;document.title=st.lang==='fr'?'A Tavola · Déjeuner italien, commandé à l\'avance':'A Tavola · Italian lunch, ordered ahead'};setLang();
+const save=()=>{try{localStorage.setItem('tavola2',JSON.stringify({lang:st.lang,vote:st.vote,spun:st.spun,passWait:st.passWait,stamps:st.stamps,vip:st.vip,since:st.since,user:st.user,name:st.name,past:st.past,points:st.points,favs:st.favs,prefs:st.prefs,allergy:st.allergy,offices:st.offices,near:st.near,nt:st.nt,co:st.co,cv:st.cv,promoUsed:st.promoUsed}))}catch(e){}};
 const mk=(code,name,slot,step,items,pay,paidAt,age=0,group=null)=>({code,name,slot,step,items,pay,group,paid:pay!=='terminal'||step===3,paidAt:pay!=='terminal'||step===3?paidAt:'',token:code.toLowerCase()+'x7',since:Date.now()-age*60000,notify:'sms',notified:step>=2?'Text message sent':''});
 const w=(l,n)=>({...l,who:n});
 st.queue=[ /* sample orders for the staff view; age = minutes in the current step */
@@ -1027,6 +1042,7 @@ profile:()=>`${top('Profile')}<main><img src="logo-wordmark.png" alt="A Tavola" 
  <label class="tg"><span>Tell me when the truck is near</span><input type="checkbox" data-near ${st.near?'checked':''}></label>
  <h3>Notifications</h3>${[['sms','Text messages'],['whatsapp','WhatsApp'],['email','Email'],['offers','Offers and new dishes']].map(([k,l])=>`<label class="tg"><span>${l}</span><input type="checkbox" data-nt="${k}" ${st.nt[k]?'checked':''}></label>`).join('')}
 ${SB.url&&st.user&&st.user.includes('@')?`<h3>Birthday</h3>${bdSel(st.bd)}`:''}
+ <h3>Language</h3>${langBtns()}
  <h3>Payment</h3><div class="tg"><span>${XP.card}<br><span class="small mute">Default · Apple Pay</span></span></div><button class="lnk" data-addcard><span>Add a card</span></button>
  <h3>Company details</h3><p class="small mute" style="margin:0">Filled in for you on VAT invoices.</p><form id="fco" novalidate><label class="f" for="pco">Company name</label><input class="inp" id="pco" autocomplete="organization" value="${esc(st.co.co||'')}"><label class="f" for="pcv" style="margin-top:12px">VAT number</label><input class="inp" id="pcv" placeholder="LU12345678" value="${esc(st.co.cvat||'')}"><button class="btn ghost" style="margin-top:12px">Save</button></form>
  <h3>More</h3><button class="lnk" data-go="where"><span>Where's the truck</span></button><button class="lnk" data-go="promos"><span>Your promos</span></button><button class="lnk" data-go="refer"><span>Invite a colleague</span></button><button class="lnk" data-go="gift"><span>Gift a lunch</span></button><button class="lnk" data-go="office"><span>Office lunch</span></button><button class="lnk" data-go="pass"><span>Lunch pass</span></button><button class="lnk" data-combo><span>Lunch combo</span></button><button class="lnk" data-go="week"><span>Plan your week</span></button><button class="lnk" data-go="rescue"><span>Rescue bag</span></button><button class="lnk" data-go="challenge"><span>Monthly challenge</span></button><button class="lnk" data-go="vote"><span>Vote for next week's special</span></button><button class="lnk" data-go="spin"><span>Spin to win</span></button><button class="lnk" data-go="wrapped"><span>Your year at A Tavola</span></button>
@@ -1041,7 +1057,7 @@ receipt:()=>{const p=st.past[st.rc],ls=linesOf(p),net=p.total/(1+VAT),inv=p.co;
  <div class="noprint">${inv?'':`<h3>Need it for your company?</h3><form id="coinv" novalidate><label class="f" for="co">Company name</label><input class="inp" id="co" autocomplete="organization" value="${esc(st.co.co||'')}"><label class="f" for="cvat" style="margin-top:12px">Company VAT number (optional)</label><input class="inp" id="cvat" placeholder="LU12345678" value="${esc(st.co.cvat||'')}"><div class="err" id="err" role="alert"></div><button class="btn ghost" style="margin-top:12px">Turn into a VAT invoice</button></form>`}
  <p class="note">Prototype · seller details and the 3% VAT rate are placeholders to confirm with your accountant</p></div></main>
  <div class="dock dockrow noprint"><button class="btn ghost" data-mail>Email it</button><button class="btn" data-print>Save as PDF</button></div>`},
-splash:()=>`<main class="wel"><span class="pill">Today's specials</span><img class="logo" src="logo-wordmark.png" alt="A Tavola"><p class="kick">Italian lunch food truck</p>
+splash:()=>`<main class="wel">${langBtns()}<span class="pill">Today's specials</span><img class="logo" src="logo-wordmark.png" alt="A Tavola"><p class="kick">Italian lunch food truck</p>
  <h1>Fresh <em>Italian lunch</em>, on the move</h1><p>Panini, fresh pasta and Italian classics, served hot from our truck.</p>
  <div class="chips">${[['Pasta','Pasta'],['Panini','Panini'],['Salads','Insalata']].map(([c,l])=>`<button data-wcat="${c}">${l}</button>`).join('')}</div>
  <div class="feast truck"><img src="art/new-truck-feast.webp" alt="The A Tavola food truck with a panino and a pasta bowl" width="640" height="390"></div>
@@ -1432,6 +1448,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(D.alg){const i=st.allergy.indexOf(D.alg);i<0?st.allergy.push(D.alg):st.allergy.splice(i,1);save();keepY();return}
  if(D.rmo){st.offices.splice(+D.rmo,1);save();keepY();return}
  if(D.redeem){const r=REWARDS.find(x=>x.p===+D.redeem);if(st.points<r.p)return;st.points-=r.p;save();const l=it(r.id);l.free=1;l.rp=r.p;addToBag(l);keepY();return}
+ if(D.lang){if(D.lang===st.lang)return;st.lang=D.lang;save();if(st.lang==='en')return location.reload();setLang();const y=scrollY;render();scrollTo(0,y);return}
  if('gwallet' in D){t.disabled=true;api({op:'wallet'}).then(j=>{location.href=j.url}).catch(er=>{t.disabled=false;toast(er.message)});return}
  if('share' in D){const c=refCode(),txt=`Get ${PROMO.pct}% off your first A Tavola lunch with my code ${c}`,url=location.href.split('#')[0];if(navigator.share)navigator.share({title:'A Tavola',text:txt,url}).catch(()=>{});else{try{navigator.clipboard.writeText(txt+': '+url).then(()=>toast('Invite copied'),()=>toast('Share the code '+c))}catch(e){toast('Share the code '+c)}}return}
  if('call' in D){if(TRUCK_PHONE)location.href='tel:'+TRUCK_PHONE;else toast('Truck phone number to add before launch');return}
