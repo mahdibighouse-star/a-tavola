@@ -143,6 +143,8 @@ const FR = {
 "Today's menu": "Menu du jour",
 "Search dishes": "Rechercher un plat",
 "Filters": "Filtres",
+"Favourites only": "Favoris seulement",
+"Buon pranzo": "Buon pranzo",
 "Categories": "Catégories",
 "Vegetarian": "Végétarien",
 "Under €#": "Moins de # €",
