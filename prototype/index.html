@@ -247,7 +247,8 @@ nav.tab button[aria-current=page]{color:var(--act)}
 .days b{font-size:22px;font-weight:600}.days small{font-size:12px;color:var(--mute)}
 .days button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:#fff}.days button[aria-pressed=true] small{color:rgba(255,255,255,.8)}
 .ohero,.gcard{background:linear-gradient(rgba(140,30,14,.25),rgba(140,30,14,.55)),url(pattern-orange.jpg) center/cover,var(--brand);color:#fff}
-.ohero{border-radius:24px;padding:20px 20px 0;position:relative;overflow:hidden}
+.ohero{background:url(pattern-orange.jpg) center/cover,var(--brand);isolation:isolate;border-radius:24px;padding:20px 20px 0;position:relative;overflow:hidden}
+.ohero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(140,30,14,.25),rgba(140,30,14,.55));-webkit-mask:linear-gradient(90deg,#000 40%,transparent 90%);mask:linear-gradient(90deg,#000 40%,transparent 90%)}
 .ohero h2{color:#fff;max-width:14ch;margin:12px 0 6px}.ohero p{max-width:30ch;opacity:.95}
 .ohero img{display:block;height:150px;width:auto;margin:4px -8px 0 auto}
 .pill2{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:600;font-size:13px;border-radius:999px;padding:4px 12px}
