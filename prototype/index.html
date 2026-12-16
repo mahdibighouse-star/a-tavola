@@ -819,7 +819,8 @@ const langBtns=()=>`<div class="lang" role="group" aria-label="Language">${[['fr
 function T1(k){if(k in FR)return FR[k];const n=[],nk=k.replace(/\d+/g,m=>(n.push(m),'#'));if(nk in FR){let i=0;return FR[nk].replace(/#/g,()=>n[i++])}
  for(const [re,f] of FRX){const m=k.match(re);if(m)return f(...m.slice(1),x=>T1(x)??x)}
  if(k.includes(' · ')){const p=k.split(' · '),q=p.map(x=>T1(x)??x);if(q.some((x,i)=>x!==p[i]))return q.join(' · ')}return null}
-function T(s){if(st.lang!=='fr'||!s||!/[a-zA-Z]/.test(s))return s;const k=s.replace(/\s+/g,' ').trim(),r=T1(k);return r==null?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0]}
+const frEur=v=>v.replace(/€\s?(\d+(?:[.,]\d+)?)/g,'$1\u00a0€');/* French money: €10,50 → 10,50 € */
+function T(s){if(st.lang!=='fr'||!s)return s;if(!/[a-zA-Z]/.test(s))return frEur(s);const k=s.replace(/\s+/g,' ').trim(),r=T1(k);return frEur(r==null?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0])}
 const TA=['placeholder','aria-label','alt','title'];
 function trTree(n){if(n.nodeType===3){const v=T(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}if(n.nodeType!==1||n.nodeName==='SCRIPT'||n.nodeName==='STYLE')return;
  for(const e of [n,...n.querySelectorAll('[placeholder],[aria-label],[alt],[title]')])for(const a of TA){const v=e.getAttribute(a);if(v){const t=T(v);if(t!==v)e.setAttribute(a,t)}}
