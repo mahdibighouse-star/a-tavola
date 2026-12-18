@@ -172,6 +172,7 @@ const FR = {
 "Allergies": "Allergies",
 "Allergies? Contents change daily, so ask the team before eating.": "Allergies ? Le contenu change chaque jour, demandez à l'équipe avant de manger.",
 "Gluten": "Gluten", "Milk": "Lait", "Egg": "Œuf", "Nuts": "Fruits à coque",
+"Crustaceans": "Crustacés", "Fish": "Poisson", "Peanuts": "Arachides", "Soy": "Soja", "Celery": "Céleri", "Mustard": "Moutarde", "Sesame": "Sésame", "Sulphites": "Sulfites", "Lupin": "Lupin", "Molluscs": "Mollusques",
 "Gluten · Milk": "Gluten · Lait",
 "Gluten · Milk · Egg": "Gluten · Lait · Œuf",
 "Gluten · Milk · Nuts": "Gluten · Lait · Fruits à coque",
