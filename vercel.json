@@ -1,5 +1,6 @@
 {
   "buildCommand": "",
   "outputDirectory": "prototype",
-  "framework": null
+  "framework": null,
+  "cleanUrls": true
 }
