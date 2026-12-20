@@ -773,6 +773,21 @@ const FR = {
 
 // Text that carries a name or number in the middle. Each rule gets the matched parts; t() translates a part.
 const FRX = [
+  [/^Order ([A-Z]\d+) is ready$/, (c) => `La commande ${c} est prête`],
+  [/^Order ([A-Z]\d+) was cancelled by the truck$/, (c) => `La commande ${c} a été annulée par le camion`],
+  [/^([A-Z]\d+) paid on terminal and handed over$/, (c) => `${c} payée au terminal et remise au client`],
+  [/^Breakfast is served (.+)$/, (x) => `Petit-déjeuner servi ${x}`],
+  [/^Calendar file ready · (.+)$/, (x, t) => `Fichier calendrier prêt · ${t(x)}`],
+  [/^(SMS|WhatsApp|E-mail|email|text) sent$/, (x, t) => `${t(x)} envoyé`],
+  [/^(.+) joined the group order$/, (n) => `${n} a rejoint la commande de groupe`],
+  [/^Share the code (.+)$/, (c) => `Partagez le code ${c}`],
+  [/^(.+) marked sold out$/, (d) => `${d} marqué épuisé`],
+  [/^(.+) is back on the menu$/, (d) => `${d} est de retour au menu`],
+  [/^(\d+)% off applied$/, (n) => `Réduction de ${n} % appliquée`],
+  [/^No order (\S+) today$/, (c) => `Aucune commande ${c} aujourd'hui`],
+  [/^Found ([A-Z]\d+) · (.+)$/, (c, n) => `Trouvée : ${c} · ${n}`],
+  [/^Sent to (\d+) (person|people)$/, (n) => `Envoyé à ${n} personne${n === '1' ? '' : 's'}`],
+  [/^(.+) · customers see it on their next refresh$/, (x, t) => `${t(x)} · les clients le verront au prochain rafraîchissement`],
   [/^Add (.+) to bag$/, (d) => `Ajouter ${d} au panier`],
   [/^Edit (.+)$/, (d) => `Modifier ${d}`],
   [/^Remove (.+)$/, (d) => `Retirer ${d}`],
