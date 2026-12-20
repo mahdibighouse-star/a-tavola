@@ -768,6 +768,7 @@ const FR = {
 "Tomato sauce, mozzarella, parmigiano, basil": "Sauce tomate, mozzarella, parmigiano, basilic",
 "Pasta types: Penne · Spaghetti · Fusilli · Rigatoni · Cappelletti · Gnocchi": "Types de pâtes : Penne · Spaghetti · Fusilli · Rigatoni · Cappelletti · Gnocchi",
 "Before you pay": "Avant de payer", "Anything else?": "Autre chose ?", "Anything else? (optional)": "Autre chose ? (facultatif)", "A drink now, something sweet for later.": "Une boisson maintenant, une douceur pour plus tard.", "Continue ·": "Continuer ·", "No thanks": "Non merci", "Paying": "Paiement…", "Sales by pickup slot": "Ventes par créneau de retrait", "no pecorino on one": "sans pecorino sur l'un", "“no pecorino on one”": "« sans pecorino sur l'un »",
+"Show this at the truck · staff scan it": "Montrez ceci au camion · l'équipe le scanne", "Received": "Reçue", "Where": "Où", "Call the truck": "Appeler le camion", "You earn": "Vous gagnez", "points when you collect.": "points au retrait.", "New here?": "Nouveau ici ?", 
 };
 
 // Text that carries a name or number in the middle. Each rule gets the matched parts; t() translates a part.
@@ -801,4 +802,17 @@ const FRX = [
   [/^(\d+) offers? available: (.+), (\d+)% off$/, (n, c, p) => `${n} offre${n === '1' ? '' : 's'} disponible${n === '1' ? '' : 's'} : ${c}, -${p} %`],
   [/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday): (.+)$/, (d, p, t) => `${t(d)} : ${p}`],
   [/^Busiest: (.+)$/, (x) => `Le plus chargé : ${x}`],
+  [/^· (.+)$/, (x, t) => `· ${t(x)}`],
+  [/^Pickup at (\S+)$/, (h) => `Retrait à ${h}`],
+  [/^Ready in about (\d+) min$/, (n) => `Prêt dans environ ${n} min`],
+  [/^We'll send an? (.+?) to (.+) when it's ready$/, (c, w, t) => `Nous enverrons ${({ email: 'un e-mail', text: 'un SMS', WhatsApp: 'un WhatsApp' })[c] || t(c)} à ${w} dès que c'est prêt`],
+  [/^(.+) · look for this truck$/, (p) => `${p} · cherchez ce camion`],
+  [/^Active order ([A-Z]\d+)$/, (c) => `Commande en cours ${c}`],
+  [/^Pickup (\S+) · tap for your ticket$/, (h) => `Retrait ${h} · touchez pour voir votre ticket`],
+  [/^Pickup (\S+) · show your ticket at the truck$/, (h) => `Retrait ${h} · montrez votre ticket au camion`],
+  [/^Order ([A-Z]\d+) is being prepared$/, (c) => `La commande ${c} est en préparation`],
+  [/^([A-Z]\d+) is being prepared$/, (c) => `${c} est en préparation`],
+  [/^([A-Z]\d+) is ready$/, (c) => `${c} est prête`],
+  [/^([A-Z]\d+) handed over$/, (c) => `${c} remise au client`],
+  [/^(.+) · ID: (\S+) · Member since (\w+) (\d+)$/, (n, id, m, y, t) => `${t(n)} · ID : ${id} · membre depuis ${{ Jan: 'janv.', Feb: 'févr.', Mar: 'mars', Apr: 'avr.', May: 'mai', Jun: 'juin', Jul: 'juil.', Aug: 'août', Sep: 'sept.', Oct: 'oct.', Nov: 'nov.', Dec: 'déc.' }[m] || m} ${y}`],
 ];
