@@ -767,6 +767,7 @@ const FR = {
 "Cream, emmental, parmigiano, gorgonzola": "Crème, emmental, parmigiano, gorgonzola",
 "Tomato sauce, mozzarella, parmigiano, basil": "Sauce tomate, mozzarella, parmigiano, basilic",
 "Pasta types: Penne · Spaghetti · Fusilli · Rigatoni · Cappelletti · Gnocchi": "Types de pâtes : Penne · Spaghetti · Fusilli · Rigatoni · Cappelletti · Gnocchi",
+"Before you pay": "Avant de payer", "Anything else?": "Autre chose ?", "Anything else? (optional)": "Autre chose ? (facultatif)", "A drink now, something sweet for later.": "Une boisson maintenant, une douceur pour plus tard.", "Continue ·": "Continuer ·", "No thanks": "Non merci", "Paying": "Paiement…", "Sales by pickup slot": "Ventes par créneau de retrait", "no pecorino on one": "sans pecorino sur l'un", "“no pecorino on one”": "« sans pecorino sur l'un »",
 };
 
 // Text that carries a name or number in the middle. Each rule gets the matched parts; t() translates a part.
@@ -793,4 +794,11 @@ const FRX = [
   [/^No (.+) matches these filters today\. Try another category or clear a filter\.$/, (c, t) => `Aucun plat dans ${t(c)} ne correspond à ces filtres aujourd'hui. Essayez une autre catégorie ou retirez un filtre.`],
   [/^(\d+) dish(?:es)? (is|are) hidden for your food settings\.$/, (n) => `${n} plat${n === '1' ? ' est masqué' : 's sont masqués'} selon vos préférences alimentaires.`],
   [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d+) (\w+)$/, (d, n, m) => `${{ Mon: 'lun.', Tue: 'mar.', Wed: 'mer.', Thu: 'jeu.', Fri: 'ven.', Sat: 'sam.', Sun: 'dim.' }[d]} ${n} ${{ Jan: 'janv.', Feb: 'févr.', Mar: 'mars', Apr: 'avr.', May: 'mai', Jun: 'juin', Jul: 'juil.', Aug: 'août', Sep: 'sept.', Oct: 'oct.', Nov: 'nov.', Dec: 'déc.' }[m] || m}`],
+  [/^Lunch at (.+)$/, (p) => `Déjeuner à ${p}`],
+  [/^Valid today at (.+)$/, (p) => `Valable aujourd'hui à ${p}`],
+  [/^Order ahead · skip the queue · (.+)$/, (p) => `Commandez à l'avance · évitez la file · ${p}`],
+  [/^(\d+) points to a free (.+)$/, (n, d) => `Plus que ${n} points pour : ${d} offert`],
+  [/^(\d+) offers? available: (.+), (\d+)% off$/, (n, c, p) => `${n} offre${n === '1' ? '' : 's'} disponible${n === '1' ? '' : 's'} : ${c}, -${p} %`],
+  [/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday): (.+)$/, (d, p, t) => `${t(d)} : ${p}`],
+  [/^Busiest: (.+)$/, (x) => `Le plus chargé : ${x}`],
 ];
