@@ -10,10 +10,10 @@ Order-ahead web app for **A Tavola**, an Italian lunch food truck. Customers ope
 
 - Menu, dish options, bag and checkout with pickup slots
 - Onboarding: welcome, 3 intro slides, then sign-in
-- Sign-in with a one-time code by SMS, WhatsApp or email, or Apple / Google (simulated), then a first-name step
+- Sign-in with a one-time code by email, then a first-name step
 - Express Apple Pay checkout (simulated)
 - Pay online or on the card terminal at the truck
-- QR pickup ticket and a "ready" message (text, WhatsApp or email, simulated)
+- QR pickup ticket and a "ready" message (email is automatic; staff send WhatsApp or SMS from the truck's phone)
 - Group orders: one person pays, one labelled bag per colleague
 - VAT receipt, which can be turned into a company invoice
 - Staff view (`#staff`): order queue with timers, find by code, sold-out switches
