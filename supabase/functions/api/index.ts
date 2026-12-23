@@ -450,7 +450,8 @@ Deno.serve(async (req) => {
           return error ? json({ error: "Could not save" }, 500) : json({ ok: true });
         }
         const { data } = await db.from("orders").select("*").eq("day", day).order("created_at");
-        return json({ orders: (data ?? []).map(pub) });
+        // staff message the customer from the truck's phone, so they get the number, only while the order is open
+        return json({ orders: (data ?? []).map((o) => ({ ...pub(o), contact: o.status < 3 && ["sms", "whatsapp"].includes(o.notify) ? o.contact : "" })) });
       }
     }
     return json({ error: "Unknown request" }, 400);
