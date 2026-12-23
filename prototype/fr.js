@@ -768,7 +768,12 @@ const FR = {
 "Tomato sauce, mozzarella, parmigiano, basil": "Sauce tomate, mozzarella, parmigiano, basilic",
 "Pasta types: Penne · Spaghetti · Fusilli · Rigatoni · Cappelletti · Gnocchi": "Types de pâtes : Penne · Spaghetti · Fusilli · Rigatoni · Cappelletti · Gnocchi",
 "Before you pay": "Avant de payer", "Anything else?": "Autre chose ?", "Anything else? (optional)": "Autre chose ? (facultatif)", "A drink now, something sweet for later.": "Une boisson maintenant, une douceur pour plus tard.", "Continue ·": "Continuer ·", "No thanks": "Non merci", "Paying": "Paiement…", "Sales by pickup slot": "Ventes par créneau de retrait", "no pecorino on one": "sans pecorino sur l'un", "“no pecorino on one”": "« sans pecorino sur l'un »",
-"Show this at the truck · staff scan it": "Montrez ceci au camion · l'équipe le scanne", "Received": "Reçue", "Where": "Où", "Call the truck": "Appeler le camion", "You earn": "Vous gagnez", "points when you collect.": "points au retrait.", "New here?": "Nouveau ici ?", 
+"Show this at the truck · staff scan it": "Montrez ceci au camion · l'équipe le scanne", "Received": "Reçue", "Where": "Où", "Call the truck": "Appeler le camion", "You earn": "Vous gagnez", "points when you collect.": "points au retrait.", "New here?": "Nouveau ici ?",
+"Tell customer on WhatsApp": "Prévenir le client sur WhatsApp",
+"Tell customer by SMS": "Prévenir le client par SMS",
+"Message opened · open again": "Message ouvert · rouvrir",
+"Show your code at the truck.": "Montrez votre code au camion.",
+"Paid on terminal · hand over": "Payé au terminal · remettre",
 };
 
 // Text that carries a name or number in the middle. Each rule gets the matched parts; t() translates a part.

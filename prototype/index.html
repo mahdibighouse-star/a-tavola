@@ -41,6 +41,7 @@ p{margin:0 0 8px}
 .small{font-size:14px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--act);color:var(--onact);font-weight:600;font-size:17px;padding:0 18px;transition:transform 160ms var(--ease),background-color 160ms ease}
+a.btn{text-decoration:none}
 .btn.ghost{background:var(--soft);color:var(--ink)}
 .btn>svg{width:20px;height:20px;flex:none}
 .btn.basil{background:var(--basil);color:var(--onact)}
@@ -822,9 +823,15 @@ if(SB.url)fetch(SB.url+'/rest/v1/content?id=eq.1&select=value',{headers:{apikey:
 /* live orders: placed, followed and run by staff through the "api" function when SB is set */
 const DEV=(()=>{try{let d=localStorage.getItem('atavola-dev');if(!/^[a-f0-9]{32}$/.test(d||'')){d=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('atavola-dev',d)}return d}catch(e){return ''}})();
 async function api(body){const r=await fetch(SB.url+'/functions/v1/api',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key},body:JSON.stringify({device:DEV,...body})});const j=await r.json().catch(()=>({error:'No answer from the server'}));if(!r.ok||j.error)throw new Error(j.error||'Try again');return j}
-const fromSrv=o=>({id:o.id,code:o.code,name:o.name,slot:o.slot,step:Math.min(3,o.status),pay:o.pay,paid:o.paid||o.pay!=='terminal',paidAt:'',off:+o.discount,tip:+o.tip,since:Date.parse(o.status_at),notify:o.notify,notified:'',token:o.code.toLowerCase(),
+const fromSrv=o=>({id:o.id,code:o.code,name:o.name,slot:o.slot,step:Math.min(3,o.status),pay:o.pay,paid:o.paid||o.pay!=='terminal',paidAt:'',off:+o.discount,tip:+o.tip,since:Date.parse(o.status_at),notify:o.notify,contact:o.contact||'',notified:'',token:o.code.toLowerCase(),
  group:o.group?{code:o.group,people:new Set(o.lines.map(l=>l.who).filter(Boolean)).size||1}:null,
  items:o.lines.map(l=>({d:M(l.id)||{id:l.id,name:l.name,price:l.unit,cat:''},q:l.q,x:(l.x||[]).filter(k=>EXTRAS.some(e=>e.id===k)),note:l.note||'',large:l.large,free:l.free,who:l.who||undefined}))});
+/* ready message sent by staff from the truck's phone: opens WhatsApp or SMS with the text written. Free, no provider account.
+   ponytail: one tap per order; move to an SMS/WhatsApp API if the truck gets too busy for that */
+const telOf=c=>{const m=/^\s*(?:\+|00)?(\d{1,3})\s+0*([\d\s().\/-]+)$/.exec(c||'');const n=m?m[1]+m[2].replace(/\D/g,''):'';return n.length>=8&&n.length<=15?n:''};
+const readyLink=o=>{const n=telOf(o.contact);if(!n)return '';const tx=encodeURIComponent(`A Tavola : votre commande ${o.code} est prête. Montrez le code ${o.code} au camion.\n\nYour order ${o.code} is ready. Show code ${o.code} at the truck.`);
+ return o.notify==='whatsapp'?`https://wa.me/${n}?text=${tx}`:o.notify==='sms'?`sms:+${n}?&body=${tx}`:''};
+const TOLD={}; /* orders whose message was opened on this device */
 function syncMe(){if(SB.url&&st.user)api({op:'me'}).then(j=>{st.points=j.me.points;st.stamps=j.me.stamps;if(j.me.promo_used)st.promoUsed=true;save();if(quiet())render()}).catch(()=>{})}
 function staffLoad(){return api({op:'staff',pin:st.spin}).then(j=>{st.queue=j.orders.map(fromSrv);const a=document.activeElement;if(st.screen==='staff'&&!(a&&a.tagName==='INPUT')){const y=scrollY;render();scrollTo(0,y)}})}
 setInterval(()=>{if(SB.url&&st.spin&&st.screen==='staff'&&!document.hidden)staffLoad().catch(()=>{})},10000);
@@ -1183,7 +1190,7 @@ login:()=>{const a=st.auth,ph=a.tab!=='email',CHN={sms:'SMS',whatsapp:'WhatsApp'
 status:()=>{const o=st.order;if(!o)return S.orders();const s=o.step,ready=s===2,lab=['Received','Preparing','Ready'],q=qrSvg('TAVOLA:'+o.code+':'+o.token);
  return `${top('Your ticket','home','close')}<main><div class="ticket${ready?' ready':''}">${ready?`<svg class="steam" viewBox="0 0 64 30" aria-hidden="true"><path d="M20 28c-6-6 6-10 0-18"/><path d="M32 28c-6-7 6-12 0-24"/><path d="M44 28c-6-6 6-10 0-18"/></svg>`:''}<div style="font-weight:500">${ready?'Ready · come and grab it':'Pickup at '+o.slot}</div><span class="tcode">${o.code}</span><div class="small">${esc(o.name||'')}</div><div class="qr">${q||o.code}</div><div class="small">Show this at the truck · staff scan it</div>${o.paid?'':`<div class="due">To pay at pickup: <span class="num">${eur(ot(o))}</span> on the card terminal</div>`}</div>
  ${road(s,ready)}<div class="steplbl">${lab.map((l,i)=>`<span class="${i===s?'on':''}">${l}</span>`).join('')}</div>
- ${ready?`<div class="bagdrop" aria-hidden="true"><img class="f" src="art/ill-panini.webp" alt="" width="520" height="534"><img class="f f2" src="art/ill-spaghetti.webp" alt="" width="520" height="469">${BAG}</div>`:''}${ready?'':`<p style="margin:12px 0 0"><b>Ready in about ${[8,5][s]||1} min</b></p>`}<p class="small mute" style="margin-top:12px">${o.notify==='none'?'No ready message. Keep this page open.':o.notified?`${o.notified} to ${esc(o.contact||o.name)}`:`We'll send ${o.notify==='email'?'an':'a'} ${CHL[o.notify]} to ${esc(o.contact||o.name)} when it's ready`}</p>
+ ${ready?`<div class="bagdrop" aria-hidden="true"><img class="f" src="art/ill-panini.webp" alt="" width="520" height="534"><img class="f f2" src="art/ill-spaghetti.webp" alt="" width="520" height="469">${BAG}</div>`:''}${ready?'':`<p style="margin:12px 0 0"><b>Ready in about ${[8,5][s]||1} min</b></p>`}<p class="small mute" style="margin-top:12px">${o.notify==='none'?'No ready message. Keep this page open.':o.notified&&SB.url&&o.notify!=='email'?'Show your code at the truck.':o.notified?`${o.notified} to ${esc(o.contact||o.name)}`:`We'll send ${o.notify==='email'?'an':'a'} ${CHL[o.notify]} to ${esc(o.contact||o.name)} when it's ready`}</p>
  ${o.group?`<h3>Group order ${o.group.code}</h3><p class="small mute">${o.group.people} people · one labelled bag per person</p>`:''}
  <h3>Where</h3><div class="card where"><img src="art/ill-truck-flat.webp" alt="The A Tavola truck" width="520" height="259"><span><b>${STOP.spot}</b><br><span class="mute small">${STOP.place} · look for this truck</span></span></div><button class="btn ghost" data-call style="min-height:48px;margin-top:8px">Call the truck</button><p class="small mute">You earn <b class="num">${Math.floor(ot(o)*PTS)}</b> points when you collect.</p>
  <h3>Order</h3>${o.items.map(l=>`<div class="line"><span>${who(o,l)}${l.q}× ${l.d.name}${desc(l)?`<br><span class="small mute">${desc(l)}</span>`:''}</span><span>${eur(lineTotal(l))}</span></div>`).join('')}${o.off?`<div class="line disc"><span>First order ${PROMO.pct}% off</span><span>−${eur(o.off)}</span></div>`:''}<div class="line tot"><span>${o.paid?'Paid':'To pay'}</span><span>${eur(ot(o))}</span></div><p>${payBadge(o)}</p></main>
@@ -1208,6 +1215,7 @@ staff:()=>{if(SB.url&&!st.spin)return mtop('Staff',staffBtns)+`<main style="max-
  ${o.step<3||o.group?`<div class="hd2">${o.step<3?`<span class="tm" data-since="${o.since}" data-k="${o.step}"></span>`:''}${o.group?`<span class="req">Group ${o.group.code} · ${o.group.people} bags</span>`:''}${o.step===2&&o.notified?`<span class="small mute">${o.notified}</span>`:''}</div>`:''}
  <ul>${o.items.slice().sort((a,b)=>(a.who||'').localeCompare(b.who||'')).map(l=>`<li>${who(o,l,1)}<b>${l.q}×</b> ${l.d.name}${desc(l)?` <span class="small mute">+ ${desc(l).split(', ').map(T).join(', ').toLowerCase()}</span>`:''}${l.note?`<br><span class="small warn">“${esc(l.note)}”</span>`:''}</li>`).join('')}</ul>
  <div>${payBadge(o)}</div>
+ ${o.step===2&&readyLink(o)?`<a class="btn ${TOLD[o.id]?'ghost':'basil'}" href="${readyLink(o)}" target="_blank" rel="noopener" data-told="${o.id}">${TOLD[o.id]?'Message opened · open again':o.notify==='whatsapp'?'Tell customer on WhatsApp':'Tell customer by SMS'}</a>`:''}
  ${o.step<3?`<button class="btn ${o.step===2&&!o.paid?'':act[o.step][1]}" data-adv="${o.code}">${o.step===2&&!o.paid?`Paid on terminal · hand over`:act[o.step][0]}</button>`:''}</div>`).join('')}</div>`:`<div class="empty">No orders here right now</div>`}
  ${(()=>{const om=MENU.filter(d=>!d.hide&&!soon(d)),outs=om.filter(d=>d.out).length;return `<details class="mfold" ${st.fSo?'open':''} data-fold="fSo"><summary><span>Sold out today</span><span class="small ${outs?'warn':'mute'}">${outs?outs+' sold out':'All available'}</span></summary><p class="small mute">Switch a dish off when it runs out. Customers see it straight away.</p><div class="sogrid">${om.map(d=>`<label class="sw"><span>${d.name}</span><input type="checkbox" role="switch" data-so="${d.id}" ${d.out?'':'checked'} aria-label="${d.name} available"><i aria-hidden="true"></i></label>`).join('')}</div></details>`})()}
  <details class="mfold" ${st.fNum?'open':''} data-fold="fNum"><summary><span>Today's numbers</span><span class="small mute">Sales and busy slots</span></summary>
@@ -1438,7 +1446,8 @@ let poll=0;function follow(){clearInterval(poll);poll=setInterval(()=>{const o=s
 function finish(o){o.step=3;if(!o.paid){o.paid=true;o.paidAt=now()}
  if(o===st.order){timers.forEach(clearTimeout);st.past.unshift({code:o.code,date:new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),items:o.items.map(l=>l.d.name).join(', '),lines:o.items.map(l=>[l.q,l.d.name+(desc(l)?' ('+desc(l)+')':''),lineTotal(l)]).concat(o.off?[[1,PROMO.pct+'% off ('+(o.pcode||PROMO.code)+')',-o.off]]:[]),total:ot(o),pay:o.pay,paidAt:o.paidAt,slot:o.slot,pts:Math.floor(ot(o)*PTS)});st.points+=st.past[0].pts;st.stamps=Math.min(10,(st.stamps||0)+1);if(!st.since)st.since=new Date().toLocaleDateString('en-GB',{month:'short',year:'numeric'});st.order=null;save()}}
 
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const D=t.dataset;
+document.addEventListener('click',e=>{const tl=e.target.closest('a[data-told]');if(tl){TOLD[tl.dataset.told]=1;setTimeout(render,300);return}
+ const t=e.target.closest('button');if(!t)return;const D=t.dataset;
  if('upx' in D){closeXP();render();return}
  if(D.up){const on=t.getAttribute('aria-pressed')!=='true',a=due();t.setAttribute('aria-pressed',on);t.querySelector('.plus').innerHTML=on?ic.check:ic.plus;
   if(on)st.cart.push({...it(D.up),up:1});else{const i=st.cart.findIndex(l=>l.up&&l.d.id===D.up);if(i>=0)st.cart.splice(i,1)}
@@ -1555,7 +1564,7 @@ if('mfopen' in D){st.mfo=!st.mfo;render();return}
  if('picked' in D){finish(st.order);$('#notif').classList.remove('show');go('thanks');return}
  if(D.sf){st.sf=D.sf;st.hit='';render();return}
  if(D.adv&&SB.url){const o=st.queue.find(q=>q.code===D.adv);if(!o)return;t.disabled=true;
-  api({op:'staff',pin:st.spin,action:'set',id:o.id,status:o.step+1}).then(()=>toast(o.code+[' is being prepared',' is ready',' handed over'][o.step])).catch(er=>toast(er.message)).finally(()=>staffLoad().catch(()=>{}));return}
+  api({op:'staff',pin:st.spin,action:'set',id:o.id,status:o.step+1}).then(()=>{toast(o.code+[' is being prepared',' is ready',' handed over'][o.step]);if(o.step===1&&readyLink(o)){st.sf='ready';st.hit=o.code}}).catch(er=>toast(er.message)).finally(()=>staffLoad().catch(()=>{}));return}
  if(D.adv){const o=st.queue.find(q=>q.code===D.adv);if(o===st.order)timers.forEach(clearTimeout);
   if(o.step===2){const cash=!o.paid;finish(o);toast(o.code+(cash?' paid on terminal and handed over':' handed over'))}else{o.step++;o.since=Date.now();if(o.step===2)notifyReady(o);toast(o.code+[' is being prepared',o.notify&&o.notify!=='none'?' is ready · '+CHL[o.notify]+' sent':' is ready'][o.step-1])}
   render();return}
