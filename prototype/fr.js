@@ -68,7 +68,7 @@ const FR = {
 
 // Days and dates
 "Monday": "Lundi", "Tuesday": "Mardi", "Wednesday": "Mercredi", "Thursday": "Jeudi", "Friday": "Vendredi",
-"Mon": "Lun", "Tue": "Mar", "Wed": "Mer", "Thu": "Jeu", "Fri": "Ven",
+"Mon": "Lun.", "Tue": "Mar.", "Wed": "Mer.", "Thu": "Jeu.", "Fri": "Ven.",
 "Dec": "déc.",
 "Day": "Jour",
 "Time": "Heure",
@@ -807,6 +807,27 @@ const FR = {
 "Sep": "sept.",
 "Oct": "oct.",
 "Nov": "nov.",
+  "Hungry again?": "Encore faim ?",
+  "You choose, we cook": "Vous choisissez, on cuisine",
+  "Thanks for voting": "Merci pour votre vote",
+  "Results so far:": "Résultats pour l'instant :",
+  "# of # days planned": "# jours prévus sur #",
+  "No ordering each morning": "Plus besoin de commander chaque matin",
+  "Pick lunch for the days you want.": "Choisissez vos déjeuners pour les jours voulus.",
+  "Your lunch is on the stove": "Votre déjeuner est sur le feu",
+  "The kitchen has your order": "La cuisine a votre commande",
+  "Order on your phone and collect at the red truck on Plaza B. Nothing to download.": "Commandez sur votre téléphone et retirez au camion rouge, Plaza B. Rien à télécharger.",
+  "Cold": "Froid",
+  "Taste": "Le goût",
+  "Good": "Bien",
+  "Thanks for rating your lunch. It helps the kitchen get better every day.": "Merci pour votre avis. Il aide la cuisine à progresser chaque jour.",
+  "Week planned": "Semaine planifiée",
+  "# lunches waiting for you": "# déjeuners vous attendent",
+  "# lunch waiting for you": "# déjeuner vous attend",
+  "Plan # lunches ·": "Planifier # déjeuners ·",
+  "Plan # lunch ·": "Planifier # déjeuner ·",
+  "Pickup #:#": "Retrait #:#",
+  "Prototype · planned orders are not sent yet": "Prototype · les commandes planifiées ne sont pas encore envoyées",
 };
 
 // Text that carries a name or number in the middle. Each rule gets the matched parts; t() translates a part.
