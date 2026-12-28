@@ -1,5 +1,5 @@
-// The A Tavola chef: one drawn character with moods (face) and poses (arms). Decorative, so always aria-hidden.
-// pomo(mood, pose, prop) returns an SVG string. Motion lives in the .pm rules in index.html.
+// The A Tavola mascot: the red food truck itself, with moods (face) and poses (arms). Decorative, so always aria-hidden.
+// mascot(mood, pose, prop) returns an SVG string. Motion lives in the .pm rules in index.html.
 (() => {
   const I = '#241511', R = '#E8402A', G = '#2F8A45', W = '#fff';
   const L = (d) => `<path d="${d}" fill="none" stroke="${I}" stroke-width="8" stroke-linecap="round"/>`;
@@ -8,16 +8,16 @@
   const fist = (x, y) => `<g fill="${W}" ${s}><circle cx="${x}" cy="${y}" r="12"/><path d="M${x - 5} ${y - 4}v7M${x + 1} ${y - 5}v8" stroke-width="3"/></g>`;
   const arm = (c, a, h) => `<g class="${c}">${L(a)}${h}</g>`;
   const ARMS = {
-    down: () => arm('al', 'M43 112Q18 124 25 146', fist(25, 151)) + arm('ar', 'M157 112Q182 124 175 146', fist(175, 151)),
-    wave: () => arm('al', 'M43 112Q12 122 38 142', fist(42, 143)) + arm('ar wv', 'M157 108Q188 100 182 70', open(183, 58, 10)),
-    up: () => arm('al wv', 'M43 108Q12 100 18 70', `<g transform="translate(34 0) scale(-1 1)">${open(17, 58, 10)}</g>`) + arm('ar wv', 'M157 108Q188 100 182 70', open(183, 58, 10)),
-    hide: () => { const h = `<path d="M-15 12C-22-2-20-14-15-14s6 5 5 9c-1-9 0-20 5-20s5 11 5 19c0-9 1-18 6-18s5 11 4 19c2-7 5-11 9-9s2 16-3 26C10 24-9 24-15 12z" fill="${W}" ${s}/>`; return arm('al', 'M43 118Q22 134 60 108', `<g transform="translate(77 92) rotate(12)">${h}</g>`) + arm('ar', 'M157 118Q178 134 140 108', `<g transform="translate(123 92) scale(-1 1) rotate(12)">${h}</g>`); },
-    think: () => arm('al', 'M43 114Q10 128 42 142', fist(46, 142)) + arm('ar', 'M157 114Q186 142 134 138', fist(126, 134)),
-    hold: () => arm('al', 'M43 114Q14 146 58 150', fist(63, 149)) + arm('ar', 'M157 114Q186 146 142 150', fist(137, 149)),
+    down: () => arm('al', 'M44 112Q18 124 25 146', fist(25, 151)) + arm('ar', 'M156 112Q182 124 175 146', fist(175, 151)),
+    wave: () => arm('al', 'M44 112Q12 122 38 142', fist(42, 143)) + arm('ar wv', 'M156 108Q188 100 182 70', open(183, 58, 10)),
+    up: () => arm('al wv', 'M44 108Q12 100 18 70', `<g transform="translate(34 0) scale(-1 1)">${open(17, 58, 10)}</g>`) + arm('ar wv', 'M156 108Q188 100 182 70', open(183, 58, 10)),
+    hide: () => { const h = `<path d="M-15 12C-22-2-20-14-15-14s6 5 5 9c-1-9 0-20 5-20s5 11 5 19c0-9 1-18 6-18s5 11 4 19c2-7 5-11 9-9s2 16-3 26C10 24-9 24-15 12z" fill="${W}" ${s}/>`; return arm('al', 'M44 118Q22 134 60 108', `<g transform="translate(77 92) rotate(12)">${h}</g>`) + arm('ar', 'M156 118Q178 134 140 108', `<g transform="translate(123 92) scale(-1 1) rotate(12)">${h}</g>`); },
+    think: () => arm('al', 'M44 114Q10 128 42 142', fist(46, 142)) + arm('ar', 'M156 114Q186 142 134 138', fist(126, 134)),
+    hold: () => arm('al', 'M44 114Q14 146 58 150', fist(63, 149)) + arm('ar', 'M156 114Q186 146 142 150', fist(137, 149)),
   };
   const eyes = (d = '') => `<g class="ey"><ellipse cx="80" cy="90" rx="13" ry="16" fill="${W}" ${s}/><ellipse cx="120" cy="90" rx="13" ry="16" fill="${W}" ${s}/><g class="pu"><circle cx="82" cy="93" r="7" fill="${I}"/><circle cx="118" cy="93" r="7" fill="${I}"/><circle cx="84.500" cy="90" r="2.500" fill="${W}"/><circle cx="120.500" cy="90" r="2.500" fill="${W}"/></g></g>${d}`;
   const arcs = (d) => `<path d="${d}" fill="none" ${s} stroke-width="5"/>`;
-  const smile = `<path d="M82 113Q100 130 118 113" fill="none" ${s}/>`;
+  const smile = `<path d="M82 118Q100 135 118 118" fill="none" ${s}/>`;
   const grin = `<path d="M79 111Q100 117 121 111Q118 134 100 134Q82 134 79 111z" fill="#7d1a12" ${s}/><path d="M89 129Q100 121 111 129Q106 133 100 133Q94 133 89 129z" fill="#ff8d7a"/>`;
   const star = (x) => `<path transform="translate(${x} 89)" d="M0-16l5 10 11 1.500-8 8 2 11.500-10-5.500-10 5.500 2-11.500-8-8 11-1.500z" fill="#FFC83D" ${s}/>`;
   const FACE = {
@@ -25,7 +25,7 @@
     grin: () => eyes() + grin,
     joy: () => arcs('M68 93Q80 76 92 93M108 93Q120 76 132 93') + grin,
     love: () => `<g class="st">${star(80)}${star(120)}</g>` + grin,
-    meh: () => eyes() + `<path d="M86 118h28" fill="none" ${s}/>`,
+    meh: () => eyes() + `<path d="M86 123h28" fill="none" ${s}/>`,
     worry: () => eyes(arcs('M66 70l20-6M134 70l-20-6')) + `<path d="M84 121q5-7 10 0t10 0 10 0" fill="none" ${s}/>`,
     sad: () => eyes(arcs('M66 73l20-9M134 73l-20-9')) + `<path d="M84 124Q100 108 116 124" fill="none" ${s}/><path class="tear" d="M66 106q-7 11 0 14 7-3 0-14z" fill="#8fd3f0" ${s} stroke-width="3"/>`,
     sleep: () => arcs('M68 90Q80 101 92 90M108 90Q120 101 132 90') + `<ellipse cx="100" cy="118" rx="7" ry="6" fill="#7d1a12" ${s}/>`,
@@ -43,12 +43,22 @@
     ticket: () => rot(-4, `<path d="M74 106h52v70l-8.700-6-8.600 6-8.700-6-8.700 6-8.600-6-8.700 6z" fill="${W}" ${s}/><path d="M84 120h32M84 132h32M84 144h20" stroke="#cdbfb2" stroke-width="4" stroke-linecap="round"/>`),
   };
   const hat = `<g class="hat"><path d="M66 38C48 40 42 14 64 12 68-8 92-14 101-2 112-14 136-8 137 12c22 2 16 28-2 26l-3 16H69z" fill="${W}" ${s}/><path d="M69 41q31 9 62 0l-2 15q-29 8-58 0z" fill="#F4E6D6" ${s}/><path d="M86 16l3 14M114 16l-3 14" fill="none" stroke="#dccab8" stroke-width="4" stroke-linecap="round"/></g>`;
-  window.pomo = (mood = 'happy', pose = 'wave', prop = '') => `<svg class="pm pm-${mood}" viewBox="0 -18 200 250" aria-hidden="true" focusable="false">
+  const P = (d, f, w = 4) => `<path d="${d}" fill="${f}" ${s.replace('width="4"', `width="${w}"`)}/>`;
+  const lamp = (x, on) => `<circle class="glow" cx="${x}" cy="134" r="19" fill="#FFE48A"/><circle cx="${x}" cy="134" r="9" fill="${on ? '#FFC83D' : '#b9aea3'}" ${s}/>`;
+  const AWN = 'M42 38H158L166 54Q160 64 150 56 142 66 132 56 124 66 116 56 108 66 100 56 92 66 84 56 76 66 68 56 58 66 50 56 40 64 34 54z';
+  // asleep: lights off and a dark windscreen; sad: the wipers wipe
+  const body = (mood) => P('M52 44H148Q160 44 162 58L168 140Q168 158 152 158H48Q32 158 32 140L38 58Q40 44 52 44z', '#FDF1DF', 5)
+    + `<path d="M34.500 108H165.500L167 140Q166 155.500 152 155.500H48Q34 155.500 33.500 140z" fill="${R}"/>`
+    + P('M54 62H146Q151 62 152 67L156 104Q156 110 150 110H50Q44 110 44 104L48 67Q49 62 54 62z', mood === 'sleep' ? '#8FB3C9' : '#BFE3E8')
+    + '<path d="M60 70l-6 26M71 70l-3 12" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>'
+    + lamp(50, mood !== 'sleep') + lamp(150, mood !== 'sleep') + P('M42 149h116q6 0 6 6t-6 6H42q-6 0-6-6t6-6z', '#d9d4cd')
+    + `<path d="${AWN}" fill="${W}"/><path d="M54 40h15l-1 16q-9 7-17 0zM86 40h14v16q-8 7-16 0zM115 40h15l3 16q-9 7-17 0zM145 40h12l7 14q-6 7-13 2z" fill="${R}"/><path d="${AWN}" fill="none" ${s}/>`
+    + `<g transform="translate(100 40) scale(.82) translate(-100 -56)">${hat}</g><g fill="#ff8d7a" opacity=".8"><circle cx="62" cy="113" r="8"/><circle cx="138" cy="113" r="8"/></g>`;
+  const wipers = `<g class="wip"><path d="M76 106H50" fill="none" ${s}/><path d="M136 106H110" fill="none" ${s}/></g>`;
+  window.mascot = (mood = 'happy', pose = 'wave', prop = '') => `<svg class="pm pm-${mood}" viewBox="0 -18 200 250" aria-hidden="true" focusable="false">
 <ellipse class="sh" cx="100" cy="222" rx="52" ry="6" fill="#241511" opacity=".14"/>
-<g class="legs">${L('M82 156Q80 184 80 206')}${L('M118 156Q120 184 120 206')}<path d="M88 220H56q-6 0-5-7 3-12 22-11 6 7 15 6z" fill="${G}" ${s}/><path d="M112 220h32q6 0 5-7-3-12-22-11-6 7-15 6z" fill="${G}" ${s}/></g>
-<g class="bod"><path d="M100 48C140 38 168 66 166 106 164 146 138 164 100 164S36 146 34 106C32 66 60 38 100 48z" fill="${R}" ${s} stroke-width="5"/>
-<path d="M160 88c4 42-22 66-60 66-24 0-42-8-52-22 10 20 28 29 52 29 40 0 64-20 63-56 0-7-1-12-3-17z" fill="#C2361C" opacity=".75"/><path d="M47 88c2-10 7-17 14-21M45 101v4" fill="none" stroke="#ff9d8a" stroke-width="7" stroke-linecap="round"/>
-<path d="M100 60C88 46 74 50 62 64c12 0 17-2 24-4-2 7-1 12 2 17 7-3 10-8 12-14 2 6 5 11 12 14 3-5 4-10 2-17 7 2 12 4 24 4-12-14-26-18-38-4z" fill="${G}" ${s}/>${hat}
-<circle cx="62" cy="113" r="8" fill="#ff8d7a" opacity=".7"/><circle cx="138" cy="113" r="8" fill="#ff8d7a" opacity=".7"/>
-${prop ? `<g transform="translate(0 -5)">${FACE[mood]()}</g><g transform="translate(0 17)">${PROP[prop]()}${ARMS[pose]()}</g>` : FACE[mood]() + ARMS[pose]()}</g>${mood === 'sleep' ? `<g class="zz" fill="${I}" font-family="Outfit,sans-serif" font-weight="700"><text x="150" y="52" font-size="20">z</text><text x="164" y="32" font-size="26">z</text><text x="180" y="8" font-size="32">z</text></g>` : ''}</svg>`;
+<g class="puff" fill="#d9cfc6"><circle cx="34" cy="212" r="9"/><circle cx="20" cy="216" r="6"/><circle cx="166" cy="212" r="9"/><circle cx="180" cy="216" r="6"/></g>
+<g class="legs">${L('M82 150Q80 184 80 206')}${L('M118 150Q120 184 120 206')}<path d="M88 220H56q-6 0-5-7 3-12 22-11 6 7 15 6z" fill="#4b4340" ${s}/><path d="M112 220h32q6 0 5-7-3-12-22-11-6 7-15 6z" fill="#4b4340" ${s}/></g>
+<g class="bod">${body(mood)}
+${prop ? `<g transform="translate(0 -5)">${FACE[mood]()}</g><g transform="translate(0 17)">${PROP[prop]()}${ARMS[pose]()}</g>` : FACE[mood]() + (mood === 'sad' ? wipers : '') + ARMS[pose]()}</g>${mood === 'sleep' ? `<g class="zz" fill="${I}" font-family="Outfit,sans-serif" font-weight="700"><text x="150" y="52" font-size="20">z</text><text x="164" y="32" font-size="26">z</text><text x="180" y="8" font-size="32">z</text></g>` : ''}</svg>`;
 })();
