@@ -748,6 +748,7 @@ nav.tab{grid-template-columns:repeat(5,1fr)}nav.tab button{font-size:12px}
 .ob .scene{position:relative;height:50dvh;max-height:440px;border-radius:32px;overflow:hidden;isolation:isolate;margin:0 0 28px;background:var(--act)}
 .ob .scene::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--petals) center top/104px}
 .ob .scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;z-index:-1;background:repeating-linear-gradient(90deg,rgba(231,76,46,.55) 0 18px,transparent 18px 36px),repeating-linear-gradient(0deg,rgba(231,76,46,.55) 0 18px,transparent 18px 36px),#fff}
+.ob .scene .sprig{fill:#F6B93B;width:128px}.ob .scene .sprig.b{fill:#8CC27A;width:104px}.ob .scene .fall{fill:#F6B93B}
 .ob .scene.g{background:var(--basil)}.ob .scene.y{background:#F6B93B}
 .ob .scene .who{position:absolute;bottom:4%;left:50%;height:78%;aspect-ratio:200/250;translate:-50% 0}.ob .scene .who svg{height:100%;width:auto}
 .ob .scene img{position:absolute;height:auto}
@@ -771,7 +772,7 @@ nav.tab{grid-template-columns:repeat(5,1fr)}nav.tab button{font-size:12px}
 .wkd{display:flex;gap:8px;margin-top:12px}.wkd i{width:22px;height:22px;border-radius:50%;border:2px dashed currentColor}.wkd i.on{border:2px solid #fff;background:#fff url(art/ph-rigatoni-top.webp) center/118% no-repeat}
 .vopt .wthumb{width:72px;height:72px}
 @media (max-height:700px){.stg.mid .who{width:86px}.stg.mid{padding-top:8px}.duo .who{width:116px}.duo .rimg{width:76px;height:76px}}
-@media (max-width:350px){nav.tab button{font-size:10px}}
+@media (max-width:350px){.stg h2{font-size:20px}.tkt img{width:112px}.tkt b{font-size:20px;max-width:8.5em}.tkt span{max-width:165px}nav.tab button{font-size:10px}}
 @media (prefers-reduced-motion:reduce){.pm,.pm *{animation:none!important}.pm .zz text{opacity:.8}.pm .pu{transition:none}}
 </style>
 </head>
@@ -1224,7 +1225,7 @@ splash:()=>`<main class="wel">${langBtns()}<span class="pill">Today's specials</
  ${offer('art/ph-rigatoni-top.webp')}</main>
  <div class="dock"><button class="btn" data-onb>Order now<svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button><p class="note" style="margin:8px 0 0"><button class="link" data-signin>Sign in</button> · <a class="link" href="https://maps.google.com/?q=${encodeURIComponent(STOP.spot+', '+STOP.place)}" target="_blank" rel="noopener">Find our truck</a></p></div>`,
 onboard:()=>`<main class="ob" aria-roledescription="carousel">
- <section aria-label="1 of 3"><div class="scene g"><div class="who main">${mascot('joy','wave')}</div><img class="bit" src="art/ill-tomato.webp" alt="" style="width:24%;left:3%;bottom:6%"><img class="bit" src="art/ill-panini.webp" alt="" style="width:26%;right:3%;bottom:6%"></div><h2>Skip the lunch queue</h2><p class="mute">Order on your phone and collect at the red truck on ${STOP.spot.split(',')[0]}. Nothing to download.</p></section>
+ <section aria-label="1 of 3"><div class="scene g">${leaves}<div class="who main">${mascot('joy','wave')}</div><img class="bit" src="art/ill-tomato.webp" alt="" style="width:24%;left:3%;bottom:6%"><img class="bit" src="art/ill-panini.webp" alt="" style="width:26%;right:3%;bottom:6%"></div><h2>Skip the lunch queue</h2><p class="mute">Order on your phone and collect at the red truck on ${STOP.spot.split(',')[0]}. Nothing to download.</p></section>
  <section aria-label="2 of 3"><div class="scene y"><div class="who main">${mascot('joy','hold','card')}</div><img class="bit" src="art/ill-panini.webp" alt="" style="width:26%;left:4%;bottom:6%"><img class="bit" src="art/ill-oil.webp" alt="" style="width:22%;right:3%;bottom:6%"></div><h2>Pay your way</h2><p class="mute">Apple Pay, card online, or the card terminal when you collect.</p></section>
  <section aria-label="3 of 3"><div class="scene g"><div class="who main">${mascot('grin','hold','phone')}</div><img class="bit" src="art/ill-spaghetti.webp" alt="" style="width:28%;left:3%;bottom:6%"><img class="bit" src="art/ill-pizza.webp" alt="" style="width:26%;right:3%;bottom:7%"></div><h2>We tell you when it's ready</h2><p class="mute">Get a text, a WhatsApp or an email, then show your code at the truck. Team orders come with one labelled bag per person.</p></section></main>
  <div class="dock"><div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div><div class="dockrow"><button class="btn ghost" data-skip>Skip</button><button class="btn" data-next>Next</button></div></div>`,
